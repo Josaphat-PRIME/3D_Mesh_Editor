@@ -5,7 +5,7 @@
 {\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {1.4}La structure Half-Edge}{\reset@font\mtcSfont 4}{}}
 {\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.1}Principe général}{\reset@font\mtcSSfont 4}{}}
 {\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.2}Les 4 pointeurs d'une demi-arête}{\reset@font\mtcSSfont 4}{}}
-{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.3}Exemple concret}{\reset@font\mtcSSfont 5}{}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.3}Exemple concret}{\reset@font\mtcSSfont 4}{}}
 {\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.4}Algorithme : parcourir les sommets d'une face}{\reset@font\mtcSSfont 5}{}}
-{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.5}Algorithme : parcourir les demi-arêtes autour d'un sommet}{\reset@font\mtcSSfont 6}{}}
-{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {1.5}Analyse des risques}{\reset@font\mtcSfont 7}{}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.5}Algorithme : parcourir les demi-arêtes autour d'un sommet}{\reset@font\mtcSSfont 5}{}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {1.5}Analyse des risques}{\reset@font\mtcSfont 6}{}}
