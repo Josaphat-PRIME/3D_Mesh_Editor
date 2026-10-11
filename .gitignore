@@ -3,4 +3,7 @@
 *.pdf
 *.fls
 *.synctex.gz
+*.maf
+*.toc
+*.mtc
 /Mon dossier de test
