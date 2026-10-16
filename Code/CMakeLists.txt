@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(OpenGL_Project
+project(3DMeshEditor
     VERSION 1.0
     LANGUAGES C CXX #car GLAD est ecrit en C++
 )
@@ -8,7 +8,6 @@ project(OpenGL_Project
 # Use C++17
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Find OpenGL and GLFW
 find_package(OpenGL REQUIRED)
@@ -24,22 +23,22 @@ target_include_directories(glad PUBLIC
 )
 
 # creation de l'appli
-add_executable(opengl_app
+add_executable(${PROJECT_NAME}
     src/main.cpp
 )
 
 # include des fichiers
-target_include_directories(opengl_app PRIVATE
+target_include_directories(${PROJECT_NAME} PRIVATE
     include
 )
 
 # Prevent GLFW from including the system OpenGL header
-target_compile_definitions(opengl_app PRIVATE
+target_compile_definitions(${PROJECT_NAME} PRIVATE
     GLFW_INCLUDE_NONE
 )
 
 # Link libraries
-target_link_libraries(opengl_app PRIVATE
+target_link_libraries(${PROJECT_NAME} PRIVATE
     glad
     glfw
     OpenGL::GL

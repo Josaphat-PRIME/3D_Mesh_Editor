@@ -7,4 +7,9 @@
 *.toc
 *.mtc
 /Mon dossier de test
-/.vscode
+.vscode/
+build/
+cmake-build-*/
+*.o
+*.a
+*.so

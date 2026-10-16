@@ -2,17 +2,36 @@
 	
 \section{Introduction}
 
-Ce projet consiste à concevoir un éditeur de maillage 3D interactif en
-C++, permettant d'importer un fichier de maillage triangulaire, de
+Notre projet consiste à concevoir un éditeur de maillage 3D en
+C++, qui nous permettra a terme, d'importer un fichier de maillage triangulaire, de
 l'afficher en trois dimensions, puis d'y effectuer des modifications
-topologiques en temps réel (ajout et suppression de faces, découpe
+ comme l'ajout et suppression de faces, découpe
 d'arêtes, etc.).
 
 Le cœur du projet repose sur la structure de données \textbf{Half-Edge},
 qui représente chaque arête du maillage par deux demi-arêtes orientées
-en sens opposé. Cette organisation permet une navigation efficace entre
+en sens opposé. 
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.8\textwidth]{image/half-Edge.png}
+	
+	\small{Source : \textit{researchgate.net}}
+	\caption{Structure Half-Edge. }
+\end{figure}
+
+Cette organisation permet une navigation efficace entre
 sommets, arêtes et faces voisines, indispensable pour implémenter les
 opérations d'édition demandées.
+
+Ce pré-rapport présente l'état d'avancement du projet à mi-septembre :
+l'architecture logicielle a été conçue (voir section~\ref{sec:uml}),
+un planning détaillé a été établi (section~\ref{sec:gantt}), et la
+compréhension de la structure Half-Edge a été validée à travers des
+exemples concrets (section~\ref{sec:halfedge}).
+
+\section{Planning (diagramme de Gantt)}
+\label{sec:gantt}
 
 Le travail est réparti en binôme : Kevin prend en charge le moteur
 topologique bas niveau (structure de données, parsing de fichiers,
@@ -20,75 +39,14 @@ opérations d'édition), tandis que Josaphat prend en charge le rendu 3D,
 l'interaction utilisateur et le système d'annulation/rétablissement
 (Command Pattern).
 
-Ce pré-rapport présente l'état d'avancement du projet à mi-septembre :
-l'architecture logicielle a été conçue (voir section~\ref{sec:uml}),
-un planning détaillé a été établi (section~\ref{sec:gantt}), et la
-compréhension de la structure Half Edge a été validée à travers des
-exemples concrets (section~\ref{sec:halfedge}).
-
-\section{Architecture logicielle (UML)}
-\label{sec:uml}
-
-Le diagramme ci-dessous présente les trois classes principales de notre
-moteur topologique et leurs relations.
+Le diagramme ci dessous découpe le projet en 16 semaines, à compter du 23 septembre 2026 au 13 janvier 2027 . Le tableau~\ref{tab:semaines} précise les
+dates exactes de chaque semaine.
 
 \begin{figure}[h]
 	\centering
-	\includegraphics[width=0.8\textwidth]{image/Diagram_UML.png}
-	\caption{Diagramme de classes du moteur Half-Edge}
+	\includegraphics[width=0.8\textwidth]{image/diagramme gantt.png}
+	\caption{diagramme Gantt}
 \end{figure}
-
-Le sommet (\textbf{Point}) et le triangle (\textbf{Triangle}) référencent
-chacun une demi-arête de leur voisinage. La classe \textbf{HalfEdge}
-concentre l'essentiel de la logique de navigation : elle pointe vers
-un sommet, une face, la demi arête suivante de son triangle, et sa
-demi-arêtee du triangle adjacent.
-
-\section{Planning (diagramme de Gantt)}
-\label{sec:gantt}
-
-Le diagramme ci dessous découpe le projet en 13 semaines, numérotées à
-partir du 23 septembre 2026. Le tableau~\ref{tab:semaines} précise les
-dates exactes de chaque semaine.
-
-\begin{ganttchart}[hgrid, vgrid]{1}{13}
-	\gantttitle{Semaines (23 sept -- 25 déc)}{13} \\
-	\gantttitlelist{1,...,13}{1} \\
-	\ganttbar{Diagramme UML}{1}{1} \\
-	\ganttbar{Diagramme Gantt + rédaction pré-rapport}{2}{3} \\
-	\ganttbar{Parsing .ply (Kevin)}{3}{5} \\
-	\ganttbar{Fenêtre + affichage OpenGL (Josaphat)}{3}{5} \\
-	\ganttbar{Rendu 3D complet (Josaphat)}{6}{8} \\
-	\ganttbar{Édition topologique (Kevin)}{9}{11} \\
-	\ganttbar{Undo/Redo (Josaphat)}{12}{12} \\
-	\ganttbar{Rédaction rapport final}{13}{13}
-\end{ganttchart}
-
-\begin{table}[h]
-	\centering
-	\small
-	\begin{tabular}{|c|l|}
-		\hline
-		\textbf{Semaine} & \textbf{Dates} \\
-		\hline
-		1  & 23 -- 29 septembre \\
-		2  & 30 septembre -- 6 octobre \\
-		3  & 7 -- 13 octobre \\
-		4  & 14 -- 20 octobre \\
-		5  & 21 -- 27 octobre \\
-		6  & 28 octobre -- 3 novembre \\
-		7  & 4 -- 10 novembre \\
-		8  & 11 -- 17 novembre \\
-		9  & 18 -- 24 novembre \\
-		10 & 25 novembre -- 1 décembre \\
-		11 & 2 -- 8 décembre \\
-		12 & 9 -- 15 décembre \\
-		13 & 16 -- 25 décembre \\
-		\hline
-	\end{tabular}
-	\caption{Correspondance entre les numéros de semaine et les dates}
-	\label{tab:semaines}
-\end{table}
 
 \subsection{Description des tâches}
 
@@ -103,39 +61,57 @@ dates exactes de chaque semaine.
 	du présent pré-rapport en \LaTeX{} (introduction, architecture,
 	planning, structure Half-Edge, risques).
 	
-	\item \textbf{Parsing .ply (Kevin)} (semaines 3--5) : lecture
+	\item \textbf{Parsing .ply } (semaines 3--5) : lecture
 	d'un fichier de maillage au format \texttt{.ply}, et
 	reconstruction complète de la structure Half-Edge en mémoire
 	(sommets, faces, demi-arêtes, jumelles) à partir des listes
 	brutes du fichier.
 	
-	\item \textbf{Fenêtre + affichage OpenGL (Josaphat)}
+	\item \textbf{Fenêtre + affichage OpenGL }
 	(semaines 3--5) : mise en place d'une fenêtre graphique
-	(OpenGL/GLFW ou SFML) fonctionnelle, sans logique de maillage
+	(OpenGL,GLFW et GLEW) fonctionnelle, sans logique de maillage
 	pour l'instant a pour objectif objectif : avoir un socle d'affichage prêt à
 	recevoir les données du moteur topologique.
 	
-	\item \textbf{Rendu 3D complet (Josaphat)} (semaines 6--8) :
-	affichage du maillage importé par Kevin, en mode filaire
+	\item \textbf{Rendu 3D} (semaines 6--8) :
+	affichage du maillage, en mode filaire
 	(wireframe) et surfacique (shaded), avec une caméra manipulable
 	et un système de sélection à la souris (sommet/arête/face).
 	
-	\item \textbf{Édition topologique (Kevin)} (semaines 9--11) :
+	\item \textbf{Édition topologique } (semaines 9--11) :
 	implémentation des quatre opérations d'édition demandées par le
 	sujet, création de face, découpe d'arête (split), rotation
 	d'arête (flip), suppression, en garantissant la cohérence des
 	quatre pointeurs de chaque demi arête après chaque opération.
 	
-	\item \textbf{Undo/Redo (Josaphat)} (semaine 12) :
+	\item \textbf{Undo/Redo } (semaine 12-13) :
 	implémentation du \emph{Command Pattern} pour permettre
 	d'annuler et de rejouer chaque opération d'édition
 	(Ctrl+Z / Ctrl+Y).
 	
-	\item \textbf{Rédaction rapport final} (semaine 13) : rédaction
+	\item \textbf{Rédaction rapport final} (semaine 13-16) : rédaction
 	du rapport complet et du manuel utilisateur (captures d'écran,
 	justification des choix d'architecture), relecture croisée, et
 	finalisation du dépôt GitHub.
 \end{itemize}
+
+\section{Architecture logicielle (UML)}
+\label{sec:uml}
+
+Le diagramme ci-dessous (il sera mis a jour au fur et a mesure de l'avancement du projet) présente les trois classes principales de notre
+moteur topologique et leurs relations.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.65\textwidth]{image/Diagram_UML.png}
+	\caption{Diagramme de classes du moteur Half-Edge}
+\end{figure}
+
+Le sommet (\textbf{Point}) et le triangle (\textbf{Triangle}) référencent
+chacun une demi-arête de leur voisinage. La classe \textbf{HalfEdge}
+concentre l'essentiel de la logique de navigation : elle pointe vers
+un sommet, une face, la demi arête suivante de son triangle, et sa
+demi-arêtee du triangle adjacent.
 
 \section{La structure Half-Edge}
 \label{sec:halfedge}
@@ -291,16 +267,8 @@ maillage.
 \section{Analyse des risques}
 
 \begin{itemize}
-	\item \textbf{Gestion mémoire des pointeurs.} La structure
-	Half-Edge repose entièrement sur des pointeurs bruts
-	(\texttt{Vertex*}, \texttt{HalfEdge*}, \texttt{Face*}). Une
-	mauvaise libération de mémoire, ou un pointeur laissé invalide
-	après une opération d'édition (split, flip, suppression), peut
-	provoquer des plantages difficiles à déboguer. \\
-	\textit{Mitigation :} valider systématiquement chaque opération
-	d'édition sur des maillages simples avant de les généraliser, et
-	utiliser un outil comme Valgrind pour détecter les fuites mémoire.
-	
+	\item \textbf{Difficultés rencontrée a l'utilisation de l'outil Github} Ce projet est le premier de notre formation a nous faire utiliser un outil de versionnage. Il est évident qu'il est incontournable et nous avons commencer par nous y faire 
+		
 	\item \textbf{Synchronisation entre les deux parties du code.}
 	Le moteur topologique (Kevin) et le rendu (Josaphat) sont
 	développés en parallèle. Une divergence dans l'API attendue par
