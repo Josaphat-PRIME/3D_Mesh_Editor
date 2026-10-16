@@ -134,10 +134,19 @@ Chaque demi-arête stocke exactement 4 informations :
 	(\texttt{nullptr} si l'arête est sur le bord du maillage)
 \end{itemize}
 
-\subsection{Exemple concret}
+\subsection{Exemple:vu en cours }
 Considérons deux triangles adjacents partageant une arête commune,
 de sommets $\{0,1,2\}$ et $\{0,2,3\}$. Le tableau ci-dessous détaille
 les 4 pointeurs de chacune des 6 demi-arêtes :
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{image/half-Edge.png}
+	
+	\small{Source : \textit{researchgate.net}}
+	\caption{Structure Half-Edge. }
+\end{figure}
+
 
 \begin{center}
 	\begin{tabular}{|c|c|c|c|c|}
@@ -274,8 +283,7 @@ maillage.
 	développés en parallèle. Une divergence dans l'API attendue par
 	l'un et fournie par l'autre pourrait ralentir l'intégration. \\
 	\textit{Mitigation :} définir l'interface \texttt{HalfEdgeMesh}
-	dès la phase d'architecture (section~\ref{sec:uml}) et prévoir un
-	point de synchronisation hebdomadaire.
+	dès la phase d'architecture (section~\ref{sec:uml}) pour cela nous avons prévus un point de synchronisation hebdomadaire. 
 	
 	\item \textbf{Cas limites topologiques.} Certaines opérations
 	(suppression d'un sommet de bord, flip d'une arête déjà sur le
@@ -290,7 +298,7 @@ maillage.
 	parallèle d'autres cours et projets du semestre. \\
 	\textit{Mitigation :} suivre le planning établi
 	(section~\ref{sec:gantt}), avec des jalons intermédiaires
-	permettant de détecter rapidement un retard.
+	permettant de détecter rapidement un retard (En effet nous sommes déjà en retard :) ).
 	
 	\item \textbf{Plan B en cas de retard important.} Si le calendrier
 	ne peut être tenu, les fonctionnalités sacrifiées en priorité
