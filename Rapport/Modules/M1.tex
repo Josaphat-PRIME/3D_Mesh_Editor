@@ -365,15 +365,18 @@ mal orienté ou si un \texttt{target} pointe sur le mauvais sommet, le
 rendu devient immédiatement incohérent. C'est donc d'abord un test de
 communication entre nos classes, avant d'être un outil d'affichage.
 
-Il est précisé que le module d'affichage
+\begin{itshape}
+Il est a précisé que le module d'affichage
 (\texttt{Renderer.cpp}) a été rédigé avec l'assistance d'une
-intelligence artificielle. Ce module a
-été utilisé dans un premier temps afin de vérifier visuellement que les
+intelligence artificielle (Gemini en occurence) vu la complexité de cette partie. Ce module a été utilisé dans un premier temps afin de vérifier visuellement que les
 classes interagissent correctement : chaque face est parcourue grâce à
 \texttt{f->he} puis \texttt{next}, ce qui confirme la cohérence des
-pointeurs de la structure Half-Edge. La prise en main d'OpenGL est
+pointeurs de la structure Half-Edge.\end{itshape} 
+
+La prise en main d'OpenGL est
 actuellement en cours, afin que la gestion de la fenêtre, de la caméra et
 de l'interaction soit conçue sois même pour la suite du projet.
+
 
 \section{Analyse des risques}
 
