@@ -3,15 +3,15 @@
 \contentsline {section}{\numberline {1.1}Introduction}{2}{}%
 \contentsline {section}{\numberline {1.2}Planning (diagramme de Gantt)}{3}{}%
 \contentsline {subsection}{\numberline {1.2.1}Description des tâches}{3}{}%
-\contentsline {section}{\numberline {1.3}Architecture logicielle (UML)}{5}{}%
-\contentsline {section}{\numberline {1.4}La structure Half-Edge}{6}{}%
-\contentsline {subsection}{\numberline {1.4.1}Principe général}{6}{}%
-\contentsline {subsection}{\numberline {1.4.2}Les 4 pointeurs d'une demi-arête}{6}{}%
-\contentsline {subsection}{\numberline {1.4.3}Exemple:vu en cours }{6}{}%
-\contentsline {subsection}{\numberline {1.4.4}Algorithme : parcourir les demi-arêtes autour d'un sommet}{7}{}%
-\contentsline {paragraph}{Exemple.}{8}{}%
-\contentsline {subsection}{\numberline {1.4.5}Algorithme : parcourir les demi-arêtes autour d'un sommet}{8}{}%
-\contentsline {section}{\numberline {1.5}Parsing .ply et affichage openGL}{9}{}%
-\contentsline {subsection}{\numberline {1.5.1}Parsing PLY}{9}{}%
-\contentsline {subsection}{\numberline {1.5.2}Visualisation OpenGL}{10}{}%
-\contentsline {section}{\numberline {1.6}Analyse des risques}{10}{}%
+\contentsline {section}{\numberline {1.3}Architecture logicielle (UML)}{4}{}%
+\contentsline {section}{\numberline {1.4}La structure Half-Edge}{5}{}%
+\contentsline {subsection}{\numberline {1.4.1}Principe général}{5}{}%
+\contentsline {subsection}{\numberline {1.4.2}Les 4 pointeurs d'une demi-arête}{5}{}%
+\contentsline {subsection}{\numberline {1.4.3}Exemple:vu en cours }{5}{}%
+\contentsline {subsection}{\numberline {1.4.4}Algorithme : parcourir les demi-arêtes autour d'un sommet}{6}{}%
+\contentsline {paragraph}{Exemple.}{7}{}%
+\contentsline {subsection}{\numberline {1.4.5}Algorithme : parcourir les demi-arêtes autour d'un sommet}{7}{}%
+\contentsline {section}{\numberline {1.5}Parsing .ply et affichage openGL}{8}{}%
+\contentsline {subsection}{\numberline {1.5.1}Parsing PLY}{8}{}%
+\contentsline {subsection}{\numberline {1.5.2}Visualisation OpenGL}{9}{}%
+\contentsline {section}{\numberline {1.6}Analyse des risques}{9}{}%
