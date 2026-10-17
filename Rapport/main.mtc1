@@ -6,6 +6,10 @@
 {\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.1}Principe général}{\reset@font\mtcSSfont 5}{}}
 {\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.2}Les 4 pointeurs d'une demi-arête}{\reset@font\mtcSSfont 5}{}}
 {\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.3}Exemple:vu en cours }{\reset@font\mtcSSfont 5}{}}
-{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.4}Algorithme : parcourir les sommets d'une face}{\reset@font\mtcSSfont 6}{}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.4}Algorithme : parcourir les demi-arêtes autour d'un sommet}{\reset@font\mtcSSfont 6}{}}
+{\reset@font\mtcPfont\mtc@string\contentsline{paragraph}{\noexpand \leavevmode Exemple.}{\reset@font\mtcPfont 7}{}}
 {\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.4.5}Algorithme : parcourir les demi-arêtes autour d'un sommet}{\reset@font\mtcSSfont 7}{}}
-{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {1.5}Analyse des risques}{\reset@font\mtcSfont 8}{}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {1.5}Parsing .ply et affichage openGL}{\reset@font\mtcSfont 8}{}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.5.1}Parsing PLY}{\reset@font\mtcSSfont 8}{}}
+{\reset@font\mtcSSfont\mtc@string\contentsline{subsection}{\noexpand \leavevmode \numberline {1.5.2}Visualisation OpenGL}{\reset@font\mtcSSfont 9}{}}
+{\reset@font\mtcSfont\mtc@string\contentsline{section}{\noexpand \leavevmode \numberline {1.6}Analyse des risques}{\reset@font\mtcSfont 9}{}}

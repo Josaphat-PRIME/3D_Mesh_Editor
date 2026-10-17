@@ -39,8 +39,7 @@ opérations d'édition), tandis que Josaphat prend en charge le rendu 3D,
 l'interaction utilisateur et le système d'annulation/rétablissement
 (Command Pattern).
 
-Le diagramme ci dessous découpe le projet en 16 semaines, à compter du 23 septembre 2026 au 13 janvier 2027 . Le tableau~\ref{tab:semaines} précise les
-dates exactes de chaque semaine.
+Le diagramme ci dessous découpe le projet en 16 semaines, à compter du 23 septembre 2026 au 13 janvier 2027 . 
 
 \begin{figure}[h]
 	\centering
@@ -168,52 +167,111 @@ arête physique (entre les sommets 0 et 2) en sens opposé, chacune
 appartenant à l'un des deux triangles. Les demi arêtes sans jumelle
 (twin = --) correspondent aux arêtes de bord du maillage.
 
-\subsection{Algorithme : parcourir les sommets d'une face}
+\subsection{Algorithme : parcourir les demi-arêtes autour d'un sommet}
 
-Cet algorithme répond à une question simple : \emph{« étant donné un
-	triangle, quels sont ses 3 sommets ? »}. Grâce à la structure Half-Edge,
-il n'est pas nécessaire de stocker directement les 3 sommets dans la
-classe \texttt{Face} : une seule demi-arête de référence suffit, les
-deux autres étant retrouvées en suivant le pointeur \texttt{next}.
+Cet algorithme répond à la question inverse de la précédente :
+\emph{« étant donné un sommet, quelles sont les demi-arêtes (et donc les
+	triangles) qui l'entourent ? »}. C'est notamment ce dont on a besoin pour
+savoir quels triangles sont affectés lorsqu'on déplace ou supprime un
+sommet.
 
-Le principe est le suivant :
+Chaque \texttt{Vertex} stocke dans son attribut \texttt{he} une demi-arête
+qui \emph{part} de ce sommet. Cet attribut est renseigné par la fonction
+\texttt{construireHalfEdges} : pour chaque triangle $\{a,b,c\}$, la
+demi-arête HE$_0$ (de $a$ vers $b$) est enregistrée pour le sommet $a$ si
+celui-ci n'en possède pas encore, et de même pour HE$_1$ avec $b$ et
+HE$_2$ avec $c$.
+
+Contrairement au parcours d'un triangle (qui n'utilise que \texttt{next}),
+tourner autour d'un sommet demande d'alterner \textbf{deux} pointeurs :
+
 \begin{enumerate}
-	\item On part de la demi-arête de référence de la face
-	(\texttt{f->edge}), stockée à la fois dans \texttt{start} (le
-	point de départ, qui ne bouge jamais) et \texttt{current} (la
-	demi-arête que l'on est en train de visiter).
-	\item À chaque tour de boucle, on récupère le sommet vers lequel
-	pointe \texttt{current} (\texttt{current->vertex}), puis on avance
-	à la demiarête suivante du même triangle
-	(\texttt{current = current->next}).
-	\item On répète l'opération jusqu'à revenir à la demi-arête de
-	départ (\texttt{current == start}), ce qui signifie que l'on a
-	fait le tour complet du triangle.
+	\item On part d'une demi-arête connue partant du sommet
+	(\texttt{v->he}).
+	\item Pour passer à la demi-arête suivante autour du même sommet, on
+	saute d'abord vers la jumelle de la demi-arête courante
+	(\texttt{current->twin}), puis on prend son \texttt{next}. En effet,
+	si \texttt{current} va de $v$ vers $w$, sa jumelle va de $w$ vers $v$
+	et appartient au triangle voisin : la demi-arête suivante de ce
+	triangle repart donc de $v$. On tourne ainsi autour de $v$, triangle
+	après triangle, dans le sens antihoraire.
+	\item On répète l'opération jusqu'à revenir à la demi-arête de départ,
+	ce qui signifie que l'on a fait le tour complet des triangles autour
+	du sommet.
 \end{enumerate}
 
-Comme un triangle possède exactement 3 demi-arêtes reliées en boucle
-par \texttt{next} (demi arête~1~$\to$~demi-arête~2~$\to$~demi-arête~3~
-$\to$~retour à la demi arête~1), la boucle s'exécute nécessairement
-3 fois avant de s'arrêter.
+\textbf{Cas particulier : les sommets de bord.} Si le sommet se trouve sur
+le contour du maillage, l'une des demi-arêtes rencontrées n'a pas de
+jumelle (\texttt{twin == nullptr}), car il n'existe pas de triangle de ce
+côté. L'appel \texttt{current->twin->next} provoquerait alors un accès
+mémoire invalide : il faut donc tester cette condition à chaque itération.
+
+S'arrêter au premier bord rencontré ne suffit pas, car la demi-arête
+\texttt{v->he} n'est pas forcément à l'extrémité de l'éventail de
+triangles. Notre version complète procède donc en deux phases :
+\begin{enumerate}
+	\item \textbf{Reculer} jusqu'à une extrémité de l'éventail. L'opération
+	inverse de la précédente est \texttt{current->next->next->twin} : la
+	demi-arête qui \emph{arrive} en $v$ dans le triangle courant est
+	\texttt{current->next->next}, et sa jumelle repart de $v$.
+	\item \textbf{Avancer} depuis ce point avec \texttt{current->twin->next}
+	jusqu'à rencontrer le bord, ou revenir au point de départ si le
+	sommet est intérieur.
+\end{enumerate}
 
 \begin{verbatim}
-	void iterateFaceVertices(Face* f) {
-		HalfEdge* start = f->edge;
-		HalfEdge* current = start;
+	void parcourirDemiAretesSommet(const Vertex* v) {
+		HalfEdge* start = v->he;
+		
+		// Phase 1 : reculer jusqu'au bord, ou jusqu'au tour complet
+		HalfEdge* debut = start;
+		while (debut->next->next->twin != nullptr &&
+		debut->next->next->twin != start) {
+			debut = debut->next->next->twin;
+		}
+		
+		// Phase 2 : avancer depuis "debut"
+		HalfEdge* current = debut;
 		do {
-			Vertex* v = current->vertex;
-			// traiter v
-			current = current->next;
-		} while (current != start);
+			// current est une demi-arete partant de v
+			// traiter current
+			
+			if (current->twin == nullptr) {
+				break;   // bord atteint : tout l'eventail a ete visite
+			}
+			current = current->twin->next;
+		} while (current != debut);
 	}
 \end{verbatim}
 
-L'utilisation d'une boucle \texttt{do...while} plutôt qu'un simple
-\texttt{while} est volontaire : elle garantit que le premier sommet
-est bien traité avant la première vérification de la condition
-d'arrêt, condition qui serait vraie dès le départ
-(\texttt{current == start}) si l'on utilisait un \texttt{while}
-classique.
+\paragraph{Exemple.} Reprenons les deux triangles de l'exemple précédent
+et le sommet $0$, situé sur le bord du maillage. Ses demi-arêtes sortantes
+sont HE$_0$ (vers 1) et HE$_3$ (vers 2), et \texttt{v->he} vaut HE$_0$.
+
+\begin{center}
+	\small
+	\begin{tabular}{|c|p{3cm}|p{4cm}|p{3.3cm}|}
+		\hline
+		\textbf{Phase} & \textbf{État} & \textbf{Pointeurs lus} & \textbf{Action} \\
+		\hline
+		1 & \texttt{debut} = HE$_0$ & \texttt{next->next} = HE$_2$, \texttt{twin} = HE$_3$ & on recule : \texttt{debut} = HE$_3$ \\
+		\hline
+		1 & \texttt{debut} = HE$_3$ & \texttt{next->next} = HE$_5$, \texttt{twin} = \texttt{nullptr} & arrêt : \texttt{debut} = HE$_3$ \\
+		\hline
+		2 & \texttt{current} = HE$_3$ & \texttt{twin} = HE$_2$, \texttt{next} = HE$_0$ & on traite HE$_3$, puis \texttt{current} = HE$_0$ \\
+		\hline
+		2 & \texttt{current} = HE$_0$ & \texttt{twin} = \texttt{nullptr} & on traite HE$_0$, puis \texttt{break} \\
+		\hline
+	\end{tabular}
+\end{center}
+
+Les deux demi-arêtes sortantes du sommet $0$ sont bien visitées. Sans la
+phase~1, le parcours démarrant de HE$_0$ (dont la jumelle est
+\texttt{nullptr}) s'arrêterait immédiatement et manquerait HE$_3$.
+
+Contrairement au parcours d'une face, qui effectue toujours exactement 3
+itérations, le nombre de tours dépend ici du nombre de triangles adjacents
+au sommet, qui varie selon sa position dans le maillage.
 
 \subsection{Algorithme : parcourir les demi-arêtes autour d'un sommet}
 
@@ -272,6 +330,72 @@ Contrairement au parcours d'une face, qui effectue toujours exactement
 3 itérations, le nombre de tours ici dépend du nombre de triangles
 adjacents au sommet, qui varie selon la position de celui ci dans le
 maillage.
+\section{Parsing .ply et affichage openGL}
+\subsection{Parsing PLY}
+
+Le format \textbf{PLY ASCII} a été retenu parmi les formats autorisés
+par le sujet pour sa simplicité et l'absence de dépendances externes.
+Sa structure, rappelée ci-dessous, se compose d'un en-tête textuel
+suivi d'un corps également textuel :
+
+\begin{lstlisting}
+	ply
+	format ascii 1.0
+	element vertex N
+	property float x
+	property float y
+	property float z
+	element face M
+	property list uchar uint vertex_indices
+	end_header
+	...
+\end{lstlisting}
+
+La lecture se fait en deux temps distincts. On parcourt d'abord
+l'en-tête ligne par ligne jusqu'à la ligne \texttt{end\_header}, en
+s'arrêtant à chaque mot-clé \texttt{element} pour lire le type
+(\texttt{vertex} ou \texttt{face}) et le nombre d'éléments associé.
+Ces deux entiers, notés $N$ et $M$, déterminent la taille exacte des
+listes à allouer par la suite et permettent d'éviter les
+réallocations en cascade lors du remplissage. On vérifie également la
+ligne \texttt{format} : tout encodage binaire est rejeté à ce stade,
+par choix de simplicité et parce que le sujet n'exige pas la
+robustesse d'un parseur universel.
+
+On lit ensuite le corps du fichier. Les $N$ lignes de coordonnées
+$(x, y, z)$ sont converties en une liste brute $V$ de sommets,
+stockés dans l'ordre d'apparition pour préserver la correspondance
+avec les indices utilisés par les faces. Les $M$ lignes suivantes
+décrivent les faces au format \texttt{count i0 i1 i2 \dots} : le
+premier entier donne le nombre de sommets de la face, les suivants
+sont les indices. Chaque face est ainsi lue puis stockée dans une
+liste $F$. Les faces non triangulaires sont tronquées à leurs trois
+premiers indices, afin de rester compatibles avec la suite de la
+construction, qui suppose des triangles.
+
+À ce stade, aucune topologie n'existe : on ne dispose que de la
+géométrie (les coordonnées brutes) et de la connectivité plate (les
+indices par face). Aucun lien entre sommets, aucune arête, aucune
+notion de voisinage n'a encore été matérialisée. C'est exactement le
+point d'entrée de la construction half-edge, qui prend ces deux
+listes plates et en extrait toute la structure relationnelle décrite
+dans la section précédente.
+
+\subsection{Visualisation OpenGL}
+
+Une fenêtre OpenGL minimale a été ajoutée à titre purement
+exploratoire, dans le seul but de vérifier visuellement la cohérence
+du maillage reconstruit et de nous rassurer sur le bon fonctionnement
+de la structure half-edge.
+
+Le principe est simple : les triangles à dessiner ne proviennent pas
+des listes brutes $V$ et $F$, mais sont extraits directement de la
+structure half-edge, en parcourant \texttt{Face::he}, son champ
+\texttt{next} et le champ \texttt{Vertex::target}. Cette façon de
+faire a une vertu de vérification : si un pointeur \texttt{next} est
+mal orienté ou si un \texttt{target} pointe sur le mauvais sommet, le
+rendu devient immédiatement incohérent. C'est donc d'abord un test de
+communication entre nos classes, avant d'être un outil d'affichage.
 
 \section{Analyse des risques}
 
