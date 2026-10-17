@@ -1,4 +1,6 @@
 ## Construction de UML  du projet
+![DiagramUML](/rapport/image/Diagram_UML.png "Diagram_UML").
+
 Notre diagramme UML sera mis a jour au fur et a mesure que nous avancerons dans le projet. a terme, notre objectif est d'obtenir une architecture qui permette :
 
 - d'importer et d'exporter des maillages 3D ;
