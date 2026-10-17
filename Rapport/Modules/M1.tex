@@ -48,52 +48,21 @@ Le diagramme ci dessous découpe le projet en 16 semaines, à compter du 23 sept
 \end{figure}
 
 \subsection{Description des tâches}
-
 \begin{itemize}
-	\item \textbf{Diagramme UML} (semaine 1) : conception des classes
-	du moteur Half-Edge (\texttt{Point}, \texttt{Triangle},
-	\texttt{HalfEdge}) et de leurs relations, en s'assurant que
-	l'interface exposée couvre les besoins du rendu.
-	
-	\item \textbf{Diagramme Gantt + rédaction pré-rapport}
-	(semaines 2--3) : construction du planning détaillé et rédaction
-	du présent pré-rapport en \LaTeX{} (introduction, architecture,
-	planning, structure Half-Edge, risques).
-	
-	\item \textbf{Parsing .ply } (semaines 3--5) : lecture
-	d'un fichier de maillage au format \texttt{.ply}, et
-	reconstruction complète de la structure Half-Edge en mémoire
-	(sommets, faces, demi-arêtes, jumelles) à partir des listes
-	brutes du fichier.
-	
-	\item \textbf{Fenêtre + affichage OpenGL }
-	(semaines 3--5) : mise en place d'une fenêtre graphique
-	(OpenGL,GLFW et GLEW) fonctionnelle, sans logique de maillage
-	pour l'instant a pour objectif objectif : avoir un socle d'affichage prêt à
-	recevoir les données du moteur topologique.
-	
-	\item \textbf{Rendu 3D} (semaines 6--8) :
-	affichage du maillage, en mode filaire
-	(wireframe) et surfacique (shaded), avec une caméra manipulable
-	et un système de sélection à la souris (sommet/arête/face).
-	
-	\item \textbf{Édition topologique } (semaines 9--11) :
-	implémentation des quatre opérations d'édition demandées par le
-	sujet, création de face, découpe d'arête (split), rotation
-	d'arête (flip), suppression, en garantissant la cohérence des
-	quatre pointeurs de chaque demi arête après chaque opération.
-	
-	\item \textbf{Undo/Redo } (semaine 12-13) :
-	implémentation du \emph{Command Pattern} pour permettre
-	d'annuler et de rejouer chaque opération d'édition
-	(Ctrl+Z / Ctrl+Y).
-	
-	\item \textbf{Rédaction rapport final} (semaine 13-16) : rédaction
-	du rapport complet et du manuel utilisateur (captures d'écran,
-	justification des choix d'architecture), relecture croisée, et
-	finalisation du dépôt GitHub.
+	\item \textbf{Prise en main du projet} (13 septembre -- 04 octobre 2026) : découverte du sujet, analyse des besoins initiaux et prise en main de l'environnement de développement.
+	\item \textbf{Diagramme Gantt} (27 septembre -- 11 octobre 2026) : construction du planning détaillé et répartition des tâches dans le temps.
+	\item \textbf{Diagramme UML} (08 octobre -- 18 octobre 2026) : conception des classes du moteur Half-Edge (\texttt{Point}, \texttt{Triangle}, \texttt{HalfEdge}) et de leurs relations, en s'assurant que l'interface exposée couvre les besoins du rendu.
+	\item \textbf{Rédaction pré-rapport} (12 octobre -- 18 octobre 2026, soumission le 18 octobre) : rédaction du présent pré-rapport (introduction, architecture, planning, structure Half-Edge, risques).
+	\item \textbf{Fenêtre + affichage OpenGL} (12 octobre -- 30 octobre 2026) : mise en place d'une fenêtre graphique (OpenGL, GLFW et GLEW) fonctionnelle, sans logique de maillage pour l'instant, avec pour objectif d'avoir un socle d'affichage prêt à recevoir les données du moteur topologique.
+	\item \textbf{Rendu 3D} (26 octobre -- 20 novembre 2026) : affichage du maillage, en mode filaire (\textit{wireframe}) et surfacique (\textit{shaded}), avec une caméra manipulable et un système de sélection à la souris (sommet/arête/face).
+	\item \textbf{Instanciation des Faces et sommets} / \textbf{Parsing .ply} (26 octobre -- 27 novembre 2026) : lecture d'un fichier de maillage au format \texttt{.ply}, et reconstruction complète de la structure Half-Edge en mémoire (sommets, faces, demi-arêtes, jumelles) à partir des listes brutes du fichier.
+	\item \textbf{Suppression des points et faces} / \textbf{Édition topologique} (16 novembre -- 11 décembre 2026) : implémentation des opérations d'édition demandées par le sujet, création de face, découpe d'arête (\textit{split}), rotation d'arête (\textit{flip}), suppression, en garantissant la cohérence des quatre pointeurs de chaque demi-arête après chaque opération.
+	\item \textbf{Architecture du logiciel} et \textbf{Undo/Redo} (07 décembre -- 25 décembre 2026) : structuration globale et implémentation du \textit{Command Pattern} pour permettre d'annuler et de rejouer chaque opération d'édition (\texttt{Ctrl+Z} / \texttt{Ctrl+Y}).
+	\item \textbf{Apports de correction et soumission finale} (04 janvier -- 13 janvier 2027) : finalisation du dépôt GitHub, relecture croisée, rédaction du manuel utilisateur et prises en compte des retours.
+	\item \textbf{Soutenance} (jusqu'au 13 janvier 2027) : finalisation de la présentation et passage de la soutenance finale le 13 janvier.
 \end{itemize}
 
+\newpage
 \section{Architecture logicielle (UML)}
 \label{sec:uml}
 
