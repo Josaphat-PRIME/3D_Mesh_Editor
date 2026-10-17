@@ -227,7 +227,7 @@ void trouverTwins(std::vector<HalfEdge*>& tabHE)
 
 
 //  RESUME EN CONSOLE : permet de verifier le maillage avant l'affichage(uniquement les petits maillages).
-//    Un maillage ferme (cube, tetraedre) doit avoir 0 demi-arete de bord.
+//  
 
 void afficherResume(const std::vector<HalfEdge*>& tabHE)
 {
@@ -251,8 +251,8 @@ void afficherResume(const std::vector<HalfEdge*>& tabHE)
 }
 
 
-// MAIN : donnees -> structure Half-Edge -> affichage.
-// Utilisation :  ./editeur fichier.ply   (par defaut : fan.ply)
+// MAIN : donnees a structure Half-Edge ensuite a  affichage.
+// Utilisation :  ./editeur fichier.ply   (par defaut : fan.ply qui est notre cube)
 
 int main(int argc, char** argv)
 {
