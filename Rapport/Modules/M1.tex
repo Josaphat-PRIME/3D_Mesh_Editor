@@ -49,6 +49,7 @@ Le diagramme ci dessous découpe le projet en 16 semaines, à compter du 23 sept
 
 \subsection{Description des tâches}
 \begin{itemize}
+<<<<<<< HEAD
 	\item \textbf{Prise en main du projet(Josaphat \& Kevin)} (13 septembre -- 04 octobre 2026) : découverte du sujet, analyse des besoins initiaux et prise en main de l'environnement de développement.
 	\item \textbf{Diagramme Gantt(Josaphat \& Kevin)} (27 septembre -- 11 octobre 2026) : construction du planning détaillé et répartition des tâches dans le temps.
 	\item \textbf{Diagramme UML(Josaphat \& Kevin)} (08 octobre -- 18 octobre 2026) : conception des classes du moteur Half-Edge (\texttt{Point}, \texttt{Triangle}, \texttt{HalfEdge}) et de leurs relations, en s'assurant que l'interface exposée couvre les besoins du rendu.
@@ -58,6 +59,17 @@ Le diagramme ci dessous découpe le projet en 16 semaines, à compter du 23 sept
 		\item \textbf{Instanciation des Faces et sommets(Kevin)} / \textbf{Parsing .ply} (26 octobre -- 27 novembre 2026) : lecture d'un fichier de maillage au format \texttt{.ply}, et reconstruction complète de la structure Half-Edge en mémoire (sommets, faces, demi-arêtes, jumelles) à partir des listes brutes du fichier.
 	\item \textbf{Suppression des points et faces(Josaphat \& Kevin)} / \textbf{Édition topologique} (16 novembre -- 11 décembre 2026) : implémentation des opérations d'édition demandées par le sujet, création de face, découpe d'arête (\textit{split}), rotation d'arête (\textit{flip}), suppression, en garantissant la cohérence des quatre pointeurs de chaque demi-arête après chaque opération.
 	\item \textbf{Architecture du logiciel} et \textbf{Undo/Redo(Kevin)} (07 décembre -- 25 décembre 2026) : structuration globale et implémentation du \textit{Command Pattern} pour permettre d'annuler et de rejouer chaque opération d'édition (\texttt{Ctrl+Z} / \texttt{Ctrl+Y}).
+=======
+	\item \textbf{Prise en main du projet} (13 septembre -- 04 octobre 2026) : découverte du sujet, analyse des besoins initiaux et prise en main de l'environnement de développement.
+	\item \textbf{Diagramme Gantt} (27 septembre -- 11 octobre 2026) : construction du planning détaillé et répartition des tâches dans le temps.
+	\item \textbf{Diagramme UML (kevin et Josaphat)} (08 octobre -- 18 octobre 2026) : conception des classes du moteur Half-Edge (\texttt{Point}, \texttt{Triangle}, \texttt{HalfEdge}) et de leurs relations, en s'assurant que l'interface exposée couvre les besoins du rendu.
+	\item \textbf{Rédaction pré-rapport} (12 octobre -- 18 octobre 2026, soumission le 18 octobre) : rédaction du présent pré-rapport (introduction, architecture, planning, structure Half-Edge, risques).
+	\item \textbf{Fenêtre(Kevin) + affichage OpenGL(Josaphat)} (12 octobre -- 30 octobre 2026) : mise en place d'une fenêtre graphique (OpenGL, GLFW et GLEW) fonctionnelle, sans logique de maillage pour l'instant, avec pour objectif d'avoir un socle d'affichage prêt à recevoir les données du moteur topologique.
+	\item \textbf{Rendu 3D(Josaphat)} (26 octobre -- 20 novembre 2026) : affichage du maillage, en mode filaire (\textit{wireframe}) et surfacique (\textit{shaded}), avec une caméra manipulable et un système de sélection à la souris (sommet/arête/face).
+	\item \textbf{Instanciation des Faces et sommets(Kevin)} / \textbf{Parsing .ply} (26 octobre -- 27 novembre 2026) : lecture d'un fichier de maillage au format \texttt{.ply}, et reconstruction complète de la structure Half-Edge en mémoire (sommets, faces, demi-arêtes, jumelles) à partir des listes brutes du fichier.
+	\item \textbf{Suppression des points et faces(Kevin)} / \textbf{Édition topologique} (16 novembre -- 11 décembre 2026) : implémentation des opérations d'édition demandées par le sujet, création de face, découpe d'arête (\textit{split}), rotation d'arête (\textit{flip}), suppression, en garantissant la cohérence des quatre pointeurs de chaque demi-arête après chaque opération.
+	\item \textbf{Architecture du logiciel(Josaphat)} et \textbf{Undo/Redo} (07 décembre -- 25 décembre 2026) : structuration globale et implémentation du \textit{Command Pattern} pour permettre d'annuler et de rejouer chaque opération d'édition (\texttt{Ctrl+Z} / \texttt{Ctrl+Y}).
+>>>>>>> 60f333f (ajout de version avec les deux premieres fonctionalites)
 	\item \textbf{Apports de correction et soumission finale} (04 janvier -- 13 janvier 2027) : finalisation du dépôt GitHub, relecture croisée, rédaction du manuel utilisateur et prises en compte des retours.
 	\item \textbf{Soutenance(Josaphat \& Kevin)} (jusqu'au 13 janvier 2027) : finalisation de la présentation et passage de la soutenance finale le 13 janvier.
 \end{itemize}
