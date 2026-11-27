@@ -13,3 +13,5 @@ cmake-build-*/
 *.o
 *.a
 *.so
+/Mon dossier de test
+/src/Dragon.ply
