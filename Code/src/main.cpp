@@ -256,7 +256,7 @@ void afficherResume(const std::vector<HalfEdge*>& tabHE)
 
 int main(int argc, char** argv)
 {
-    const char* chemin = (argc > 1) ? argv[1] : "fan.ply";
+    const char* chemin = (argc > 1) ? argv[1] : "/3D_FIles/fan.ply";
 
     std::vector<std::vector<float>> V;
     std::vector<std::vector<int>>   F;

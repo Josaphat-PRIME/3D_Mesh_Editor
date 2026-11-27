@@ -3,10 +3,11 @@
 
 #include <vector>
 #include "Mesh.hpp"
+/*
+ici nous ouvrons une fenetre et nous affichons le maillage halfedge
+et le renderer ne fait que lire le maillage et ne la modifie pas
+*/
 
-// Ouvre une fenetre OpenGL et affiche le maillage Half-Edge.
-// Cette fonction BLOQUE jusqu'a la fermeture de la fenetre (ou la touche Echap).
-// Le renderer ne fait que LIRE le maillage : il ne le modifie jamais.
 void lancerAffichage(int argc, char** argv,
                      const std::vector<Face*>& faces,
                      const std::vector<Vertex*>& vertices);
