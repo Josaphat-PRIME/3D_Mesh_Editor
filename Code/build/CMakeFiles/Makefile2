@@ -63,13 +63,11 @@ CMAKE_BINARY_DIR = /home/josaphat/Documents/3D_Mesh_Editor/Code/build
 # Directory level rules for the build root directory
 
 # The main recursive "all" target.
-all: CMakeFiles/glad.dir/all
-all: CMakeFiles/opengl_app.dir/all
+all: CMakeFiles/MeshEditor.dir/all
 .PHONY : all
 
 # The main recursive "codegen" target.
-codegen: CMakeFiles/glad.dir/codegen
-codegen: CMakeFiles/opengl_app.dir/codegen
+codegen: CMakeFiles/MeshEditor.dir/codegen
 .PHONY : codegen
 
 # The main recursive "preinstall" target.
@@ -77,73 +75,40 @@ preinstall:
 .PHONY : preinstall
 
 # The main recursive "clean" target.
-clean: CMakeFiles/glad.dir/clean
-clean: CMakeFiles/opengl_app.dir/clean
+clean: CMakeFiles/MeshEditor.dir/clean
 .PHONY : clean
 
 #=============================================================================
-# Target rules for target CMakeFiles/glad.dir
+# Target rules for target CMakeFiles/MeshEditor.dir
 
 # All Build rule for target.
-CMakeFiles/glad.dir/all:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/depend
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles --progress-num=1,2 "Built target glad"
-.PHONY : CMakeFiles/glad.dir/all
+CMakeFiles/MeshEditor.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles --progress-num=1,2,3,4,5 "Built target MeshEditor"
+.PHONY : CMakeFiles/MeshEditor.dir/all
 
 # Build rule for subdir invocation for target.
-CMakeFiles/glad.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles 2
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/glad.dir/all
+CMakeFiles/MeshEditor.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles 5
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/MeshEditor.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles 0
-.PHONY : CMakeFiles/glad.dir/rule
+.PHONY : CMakeFiles/MeshEditor.dir/rule
 
 # Convenience name for target.
-glad: CMakeFiles/glad.dir/rule
-.PHONY : glad
+MeshEditor: CMakeFiles/MeshEditor.dir/rule
+.PHONY : MeshEditor
 
 # codegen rule for target.
-CMakeFiles/glad.dir/codegen:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles --progress-num=1,2 "Finished codegen for target glad"
-.PHONY : CMakeFiles/glad.dir/codegen
+CMakeFiles/MeshEditor.dir/codegen:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/codegen
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles --progress-num=1,2,3,4,5 "Finished codegen for target MeshEditor"
+.PHONY : CMakeFiles/MeshEditor.dir/codegen
 
 # clean rule for target.
-CMakeFiles/glad.dir/clean:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/clean
-.PHONY : CMakeFiles/glad.dir/clean
-
-#=============================================================================
-# Target rules for target CMakeFiles/opengl_app.dir
-
-# All Build rule for target.
-CMakeFiles/opengl_app.dir/all: CMakeFiles/glad.dir/all
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/depend
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles --progress-num=3,4 "Built target opengl_app"
-.PHONY : CMakeFiles/opengl_app.dir/all
-
-# Build rule for subdir invocation for target.
-CMakeFiles/opengl_app.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles 4
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/opengl_app.dir/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles 0
-.PHONY : CMakeFiles/opengl_app.dir/rule
-
-# Convenience name for target.
-opengl_app: CMakeFiles/opengl_app.dir/rule
-.PHONY : opengl_app
-
-# codegen rule for target.
-CMakeFiles/opengl_app.dir/codegen:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/codegen
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles --progress-num=3,4 "Finished codegen for target opengl_app"
-.PHONY : CMakeFiles/opengl_app.dir/codegen
-
-# clean rule for target.
-CMakeFiles/opengl_app.dir/clean:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/clean
-.PHONY : CMakeFiles/opengl_app.dir/clean
+CMakeFiles/MeshEditor.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/clean
+.PHONY : CMakeFiles/MeshEditor.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

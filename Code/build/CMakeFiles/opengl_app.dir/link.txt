@@ -1,1 +1,0 @@
-/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/opengl_app.dir/link.d CMakeFiles/opengl_app.dir/src/main.cpp.o -o opengl_app  libglad.a /usr/lib/x86_64-linux-gnu/libglfw.so.3.4 -ldl /usr/lib/x86_64-linux-gnu/libGLX.so /usr/lib/x86_64-linux-gnu/libOpenGL.so

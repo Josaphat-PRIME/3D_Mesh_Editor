@@ -1,4 +1,3 @@
-/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles/glad.dir
-/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles/opengl_app.dir
+/home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles/MeshEditor.dir
 /home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles/edit_cache.dir
 /home/josaphat/Documents/3D_Mesh_Editor/Code/build/CMakeFiles/rebuild_cache.dir
