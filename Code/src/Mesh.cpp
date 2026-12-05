@@ -308,3 +308,143 @@ bool Mesh::removeFace(HalfEdge* he)
     std::cout << "Suppression effectuee : 2 faces supprimees." << std::endl;
     return true;
 }
+
+// =========================================================================
+// OPÉRATION TOPOLOGIQUE : ADD FACE (création d'un triangle)
+// =========================================================================
+bool Mesh::addFace(Vertex* v0, Vertex* v1, Vertex* v2)
+{
+    // Sécurité : les 3 sommets doivent exister
+    if (!v0 || !v1 || !v2) return false;
+
+    // 1. Création de la nouvelle face
+    Face* f = new Face;
+    f->he = nullptr;
+    faces.push_back(f);
+
+    // 2. Création des 3 demi-arêtes
+    HalfEdge* h0 = new HalfEdge;
+    HalfEdge* h1 = new HalfEdge;
+    HalfEdge* h2 = new HalfEdge;
+
+    // Attribution des IDs
+    int startId = (int)halfEdges.size();
+    h0->id = startId + 0;
+    h1->id = startId + 1;
+    h2->id = startId + 2;
+
+    // 3. Configuration des pointeurs
+    h0->target = v1; // h0 va de v0 vers v1
+    h0->face = f;
+    h0->twin = nullptr; // Sera cherché
+    h0->next = h1;
+
+    h1->target = v2; // h1 va de v1 vers v2
+    h1->face = f;
+    h1->twin = nullptr;
+    h1->next = h2;
+
+    h2->target = v0; // h2 va de v2 vers v0
+    h2->face = f;
+    h2->twin = nullptr;
+    h2->next = h0;
+
+    f->he = h0;
+
+    // Ajout au vecteur global
+    halfEdges.push_back(h0);
+    halfEdges.push_back(h1);
+    halfEdges.push_back(h2);
+
+    // 4. Recherche des twins parmi les arêtes existantes
+    auto chercherTwin = [&](HalfEdge* nouveau, Vertex* origine, Vertex* dest) {
+        for (HalfEdge* he : halfEdges) {
+            if (he == nouveau || he->twin != nullptr) continue;
+            // Vérifie si l'arête va de dest vers origine
+            if (he->target == origine && he->next->next->target == dest) {
+                nouveau->twin = he;
+                he->twin = nouveau;
+                break;
+            }
+        }
+    };
+
+    chercherTwin(h0, v0, v1);
+    chercherTwin(h1, v1, v2);
+    chercherTwin(h2, v2, v0);
+
+    // 5. Mise à jour des sommets si nécessaire
+    if (v0->he == nullptr) v0->he = h0;
+    if (v1->he == nullptr) v1->he = h1;
+    if (v2->he == nullptr) v2->he = h2;
+
+    std::cout << "Face ajoutee : " << v0->id << "-" << v1->id << "-" << v2->id << std::endl;
+    return true;
+}
+
+// =========================================================================
+// OPÉRATION TOPOLOGIQUE : REMOVE VERTEX (suppression d'un sommet)
+// =========================================================================
+bool Mesh::removeVertex(Vertex* v)
+{
+    if (!v) return false;
+
+    // 1. On trouve toutes les faces qui utilisent ce sommet
+    std::vector<Face*> facesASupprimer;
+    for (Face* f : faces) {
+        if (!f->he) continue;
+        HalfEdge* h0 = f->he;
+        HalfEdge* h1 = h0->next;
+        HalfEdge* h2 = h1->next;
+        if (h0->target == v || h1->target == v || h2->target == v) {
+            facesASupprimer.push_back(f);
+        }
+    }
+
+    // 2. On supprime chaque face concernée (et ses arêtes)
+    for (Face* f : facesASupprimer) {
+        HalfEdge* h0 = f->he;
+        HalfEdge* h1 = h0->next;
+        HalfEdge* h2 = h1->next;
+
+        // Découdre les voisins
+        auto decoudre = [](HalfEdge* h) {
+            if (h->twin) {
+                h->twin->twin = nullptr;
+                h->twin = nullptr;
+            }
+        };
+        decoudre(h0); decoudre(h1); decoudre(h2);
+
+        // Retirer les demi-arêtes du vecteur
+        for (size_t i = halfEdges.size(); i-- > 0; ) {
+            HalfEdge* h = halfEdges[i];
+            if (h == h0 || h == h1 || h == h2) {
+                halfEdges.erase(halfEdges.begin() + i);
+            }
+        }
+
+        // Retirer la face du vecteur
+        for (size_t i = faces.size(); i-- > 0; ) {
+            if (faces[i] == f) {
+                faces.erase(faces.begin() + i);
+                break;
+            }
+        }
+
+        delete h0; delete h1; delete h2;
+        delete f;
+    }
+
+    // 3. On supprime le sommet du vecteur
+    for (size_t i = vertices.size(); i-- > 0; ) {
+        if (vertices[i] == v) {
+            vertices.erase(vertices.begin() + i);
+            break;
+        }
+    }
+    delete v;
+
+    std::cout << "Sommet supprime." << std::endl;
+    return true;
+}

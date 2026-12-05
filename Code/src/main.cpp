@@ -8,109 +8,10 @@
 #include "../header/Mesh.hpp"
 #include "../header/Renderer.hpp"
 #include "../header/Command.hpp"
+#include "../header/parsePly.hpp" 
+
 using namespace std;
 
-// PARSING : lit un fichier .ply ASCII et remplit V (positions brutes)
-//    et F (triangles bruts, sous forme d'indices de sommets).
-
-void parsePLY(const std::string& filename,
-              vector<vector<float>>& V,
-              vector<vector<int>>& F)
-{
-    ifstream file(filename);
-    if (!file.is_open()) {
-        cout << "Erreur : impossible d'ouvrir " << filename << std::endl;
-        return;
-    }
-
-    string ligne;
-    int nbVertex = 0;
-    int nbFace = 0;
-    bool headerFini = false;
-
-    // 1. Lecture du header
-    while (getline(file, ligne)) {
-        // Supprimer le retour chariot de Windows (\r)
-        if (!ligne.empty() && ligne.back() == '\r') ligne.pop_back();
-
-        istringstream iss(ligne);
-        string mot;
-        iss >> mot;
-
-        if (mot == "element") {
-            string type;
-            int n = 0;
-            iss >> type >> n;
-            if (type == "vertex") nbVertex = n;
-            else if (type == "face") nbFace = n;
-        }
-        else if (mot == "comment") {
-            continue; // on ignore les commentaires
-        }
-
-        if (mot == "end_header") {
-            headerFini = true;
-            break;
-        }
-    }
-
-    if (!headerFini) {
-        cout << "Erreur : header PLY invalide (end_header manquant)." << endl;
-        return;
-    }
-
-    cout << "Header lu : " << nbVertex << " sommets, " << nbFace << " faces." << endl;
-
-    // 2. Lecture des sommets
-    V.reserve(nbVertex);
-    for (int i = 0; i < nbVertex; ++i) {
-        if (!getline(file, ligne)) break;
-        if (!ligne.empty() && ligne.back() == '\r') ligne.pop_back();
-        
-        istringstream iss(ligne);
-        double x = 0.0, y = 0.0, z = 0.0;
-        // On lit en double pour gérer les "property double" de Spanner.ply
-        iss >> x >> y >> z;
-        V.push_back({ (float)x, (float)y, (float)z });
-    }
-
-    // 3. Lecture des faces
-    F.reserve(nbFace);
-    int facesIgnorees = 0;
-    for (int i = 0; i < nbFace; ++i) {
-        if (!getline(file, ligne)) break;
-        if (!ligne.empty() && ligne.back() == '\r') ligne.pop_back();
-        
-        istringstream iss(ligne);
-        int count = 0;
-        iss >> count; // Le "3" de "property list uchar int"
-
-        vector<int> face;
-        bool valide = (count == 3); // On ne garde que les triangles
-
-        for (int j = 0; j < count; ++j) {
-            unsigned int idx = 0;
-            iss >> idx; // Les indices peuvent être des uint
-            
-            if (idx >= (unsigned int)nbVertex) valide = false;
-            face.push_back((int)idx);
-        }
-
-        if (valide) {
-            F.push_back(face);
-        } else {
-            facesIgnorees++;
-        }
-    }
-
-    file.close();
-    cout << "Parsing termine : " << V.size() << " sommets, "
-              << F.size() << " faces valides.";
-    if (facesIgnorees > 0) {
-        cout << " (" << facesIgnorees << " faces ignorees).";
-    }
-    cout << std::endl;
-}
 //  CONSTRUCTION DES VERTEX
 
 void construireVertex(const std::vector<std::vector<float>>& V,
@@ -333,7 +234,7 @@ void afficherResume(const std::vector<HalfEdge*>& tabHE)
 
 int main(int argc, char** argv)
 {
-    const char* chemin = (argc > 1) ? argv[1] : "/3D_FIles/fan.ply";
+    const char* chemin = (argc > 1) ? argv[1] : "../3D_Files/Spanner.ply";
 
     vector<std::vector<float>> V;
     vector<std::vector<int>>   F;
@@ -368,6 +269,11 @@ int main(int argc, char** argv)
 
     // --- MODIFICATION 3 : On passe tabHE et &monMaillage à l'affichage ---
     // Affichage : bloque jusqu'a la fermeture de la fenetre.
+        // --- TEST AUTOMATIQUE : Ajout d'une face avec les 3 premiers sommets ---
+    if (monMaillage.vertices.size() >= 3) {
+        std::cout << "\n--- Test d'ajout de face ---" << std::endl;
+        monMaillage.addFace(monMaillage.vertices[0], monMaillage.vertices[1], monMaillage.vertices[2]);
+    }
     lancerAffichage(argc, argv, monMaillage.faces, monMaillage.vertices, monMaillage.halfEdges, &monMaillage, &historique);
 
     // Liberation de la memoire allouee avec "new".

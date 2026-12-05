@@ -1,7 +1,7 @@
 #ifndef COMMAND_HPP
 #define COMMAND_HPP
 
-#include "Mesh.hpp"
+#include "../header/Mesh.hpp"
 #include <vector>
 #include <iostream>
 
@@ -168,5 +168,23 @@ public:
         std::cout << "Undo impossible pour Remove Face." << std::endl;
     }
 };
+class AddFaceCommand : public Command {
+private:
+    Mesh* mesh;
+    Vertex* v0; Vertex* v1; Vertex* v2;
+public:
+    AddFaceCommand(Mesh* m, Vertex* a, Vertex* b, Vertex* c) : mesh(m), v0(a), v1(b), v2(c) {}
+    bool execute() override { return mesh->addFace(v0, v1, v2); }
+    void undo() override { std::cout << "Undo impossible pour Add Face." << std::endl; }
+};
 
+class RemoveVertexCommand : public Command {
+private:
+    Mesh* mesh;
+    Vertex* v;
+public:
+    RemoveVertexCommand(Mesh* m, Vertex* vert) : mesh(m), v(vert) {}
+    bool execute() override { return mesh->removeVertex(v); }
+    void undo() override { std::cout << "Undo impossible pour Remove Vertex." << std::endl; }
+};
 #endif

@@ -38,6 +38,8 @@ public:
     bool flipEdge(HalfEdge* he);
     bool splitEdge(HalfEdge* he);
     bool removeFace(HalfEdge* he); // <-- AJOUT : supprime les 2 faces autour de he
+    bool addFace(Vertex* v0, Vertex* v1, Vertex* v2);
+    bool removeVertex(Vertex* v);
 };
-
+    
 #endif

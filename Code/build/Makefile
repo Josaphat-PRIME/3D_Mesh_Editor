@@ -117,61 +117,72 @@ depend:
 .PHONY : depend
 
 #=============================================================================
-# Target rules for targets named glad
+# Target rules for targets named MeshEditor
 
 # Build rule for target.
-glad: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 glad
-.PHONY : glad
+MeshEditor: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 MeshEditor
+.PHONY : MeshEditor
 
 # fast build rule for target.
-glad/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/build
-.PHONY : glad/fast
+MeshEditor/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/build
+.PHONY : MeshEditor/fast
 
-#=============================================================================
-# Target rules for targets named opengl_app
-
-# Build rule for target.
-opengl_app: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 opengl_app
-.PHONY : opengl_app
-
-# fast build rule for target.
-opengl_app/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/build
-.PHONY : opengl_app/fast
-
-external/glad/src/gl.o: external/glad/src/gl.c.o
-.PHONY : external/glad/src/gl.o
+src/Mesh.o: src/Mesh.cpp.o
+.PHONY : src/Mesh.o
 
 # target to build an object file
-external/glad/src/gl.c.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/external/glad/src/gl.c.o
-.PHONY : external/glad/src/gl.c.o
+src/Mesh.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/Mesh.cpp.o
+.PHONY : src/Mesh.cpp.o
 
-external/glad/src/gl.i: external/glad/src/gl.c.i
-.PHONY : external/glad/src/gl.i
+src/Mesh.i: src/Mesh.cpp.i
+.PHONY : src/Mesh.i
 
 # target to preprocess a source file
-external/glad/src/gl.c.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/external/glad/src/gl.c.i
-.PHONY : external/glad/src/gl.c.i
+src/Mesh.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/Mesh.cpp.i
+.PHONY : src/Mesh.cpp.i
 
-external/glad/src/gl.s: external/glad/src/gl.c.s
-.PHONY : external/glad/src/gl.s
+src/Mesh.s: src/Mesh.cpp.s
+.PHONY : src/Mesh.s
 
 # target to generate assembly for a file
-external/glad/src/gl.c.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/glad.dir/build.make CMakeFiles/glad.dir/external/glad/src/gl.c.s
-.PHONY : external/glad/src/gl.c.s
+src/Mesh.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/Mesh.cpp.s
+.PHONY : src/Mesh.cpp.s
+
+src/Renderer.o: src/Renderer.cpp.o
+.PHONY : src/Renderer.o
+
+# target to build an object file
+src/Renderer.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/Renderer.cpp.o
+.PHONY : src/Renderer.cpp.o
+
+src/Renderer.i: src/Renderer.cpp.i
+.PHONY : src/Renderer.i
+
+# target to preprocess a source file
+src/Renderer.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/Renderer.cpp.i
+.PHONY : src/Renderer.cpp.i
+
+src/Renderer.s: src/Renderer.cpp.s
+.PHONY : src/Renderer.s
+
+# target to generate assembly for a file
+src/Renderer.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/Renderer.cpp.s
+.PHONY : src/Renderer.cpp.s
 
 src/main.o: src/main.cpp.o
 .PHONY : src/main.o
 
 # target to build an object file
 src/main.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/src/main.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/main.cpp.o
 .PHONY : src/main.cpp.o
 
 src/main.i: src/main.cpp.i
@@ -179,7 +190,7 @@ src/main.i: src/main.cpp.i
 
 # target to preprocess a source file
 src/main.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/src/main.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/main.cpp.i
 .PHONY : src/main.cpp.i
 
 src/main.s: src/main.cpp.s
@@ -187,8 +198,32 @@ src/main.s: src/main.cpp.s
 
 # target to generate assembly for a file
 src/main.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/opengl_app.dir/build.make CMakeFiles/opengl_app.dir/src/main.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/main.cpp.s
 .PHONY : src/main.cpp.s
+
+src/parsePly.o: src/parsePly.cpp.o
+.PHONY : src/parsePly.o
+
+# target to build an object file
+src/parsePly.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/parsePly.cpp.o
+.PHONY : src/parsePly.cpp.o
+
+src/parsePly.i: src/parsePly.cpp.i
+.PHONY : src/parsePly.i
+
+# target to preprocess a source file
+src/parsePly.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/parsePly.cpp.i
+.PHONY : src/parsePly.cpp.i
+
+src/parsePly.s: src/parsePly.cpp.s
+.PHONY : src/parsePly.s
+
+# target to generate assembly for a file
+src/parsePly.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/MeshEditor.dir/build.make CMakeFiles/MeshEditor.dir/src/parsePly.cpp.s
+.PHONY : src/parsePly.cpp.s
 
 # Help Target
 help:
@@ -198,14 +233,19 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
-	@echo "... glad"
-	@echo "... opengl_app"
-	@echo "... external/glad/src/gl.o"
-	@echo "... external/glad/src/gl.i"
-	@echo "... external/glad/src/gl.s"
+	@echo "... MeshEditor"
+	@echo "... src/Mesh.o"
+	@echo "... src/Mesh.i"
+	@echo "... src/Mesh.s"
+	@echo "... src/Renderer.o"
+	@echo "... src/Renderer.i"
+	@echo "... src/Renderer.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
+	@echo "... src/parsePly.o"
+	@echo "... src/parsePly.i"
+	@echo "... src/parsePly.s"
 .PHONY : help
 
 

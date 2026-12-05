@@ -76,7 +76,7 @@ static float distancePointSegment(float px, float py, float pz,
 // Elle dessine toutes les arêtes avec des couleurs uniques (encodage de l'ID).
 // Ensuite, on lit le pixel cliqué pour retrouver l'arête correspondante.
 //
-// ⚠️ PROTECTION AJOUTÉE : Si une arête a été supprimée, son pointeur "face"
+// PROTECTION AJOUTÉE : Si une arête a été supprimée, son pointeur "face"
 // est nullptr. On doit l'ignorer pour éviter un crash.
 // =========================================================================
 static void dessinerPourSelection()
@@ -445,7 +445,47 @@ static void clavier(unsigned char touche, int, int)
             glutPostRedisplay();
         }
     }
+        // 'A' : Ajouter une face (test avec les 3 premiers sommets du maillage)
+        // 'A' : Ajouter une face visible (test)
+        // 'A' : Ajouter une face visible (traversante)
+        // 'A' : Ajouter une face à partir de l'arête sélectionnée et du sommet 6
+    if (touche == 'a' || touche == 'A') {
+        if (g_selectedHE && g_mesh) {
+            // 1. Les 2 sommets de l'arête sélectionnée
+            Vertex* vA = g_selectedHE->next->next->target; // Origine
+            Vertex* vB = g_selectedHE->target;             // Destination
 
+            // 2. Le 3ème sommet : toujours vertices[6] (pour faire un triangle "traversant")
+            Vertex* vC = g_mesh->vertices[6];
+
+            // 3. Création de la face
+            AddFaceCommand* cmd = new AddFaceCommand(g_mesh, vA, vB, vC);
+            if (cmd->execute()) {
+                std::cout << "Face ajoutee : (" 
+                          << vA->id << ", " << vB->id << ", " << vC->id << ")" << std::endl;
+            }
+            delete cmd;
+            g_selectedHE = nullptr;
+            glutPostRedisplay();
+        } else {
+            std::cout << "Selectionne une arete d'abord !" << std::endl;
+        }
+    }
+    
+    // 'V' : Supprimer le sommet de l'arête sélectionnée
+    if (touche == 'v' || touche == 'V') {
+        if (g_selectedHE && g_mesh) {
+            // On prend le sommet cible de l'arête
+            Vertex* sommetASupprimer = g_selectedHE->target; 
+            RemoveVertexCommand* cmd = new RemoveVertexCommand(g_mesh, sommetASupprimer);
+            if (cmd->execute()) {
+                std::cout << "Sommet supprime !" << std::endl;
+                g_selectedHE = nullptr;
+            }
+            delete cmd;
+            glutPostRedisplay();
+        }
+    }
     // Echap : quitter
     if (touche == 27) {
         glutLeaveMainLoop();
@@ -514,9 +554,9 @@ void lancerAffichage(int argc, char** argv,
     glutKeyboardFunc(clavier);      // Appuis sur le clavier
 
     // Affichage de l'aide dans la console
-    std::cout << "\nCommandes : glisser (clic gauche) = tourner | molette = zoom | "
-              << "W = filaire/plein | Clic = selectionner | F = flip | Echap = quitter" << std::endl;
-
+        std::cout << "\nCommandes : glisser (clic gauche) = tourner | molette = zoom | "
+              << "W = filaire/plein | Clic = selectionner | F = flip | S = split | D = supprimer arête | "
+              << "A = ajouter face | V = supprimer sommet | Echap = quitter" << std::endl;
     // Lancement de la boucle principale (bloquante)
     glutMainLoop();
 }
