@@ -231,3 +231,80 @@ bool Mesh::splitEdge(HalfEdge* he)
     std::cout << "Split effectue : nouveau sommet " << m->id << std::endl;
     return true;
 }
+
+// =========================================================================
+// OPÉRATION TOPOLOGIQUE : REMOVE FACE (suppression de 2 triangles)
+// -------------------------------------------------------------------------
+// Principe : on sélectionne une arête 'he'. On supprime les 2 triangles
+// qui la partagent (he->face et he->twin->face). Les arêtes voisines
+// deviennent des bords (leur twin passe à nullptr).
+// =========================================================================
+bool Mesh::removeFace(HalfEdge* he)
+{
+    if (!he || !he->twin) {
+        std::cout << "Suppression impossible : arete de bord." << std::endl;
+        return false;
+    }
+
+    HalfEdge* heT = he->twin;
+    Face* f1 = he->face;
+    Face* f2 = heT->face;
+
+    // Récupération des 6 demi-arêtes concernées
+    HalfEdge* h1 = he;
+    HalfEdge* h2 = he->next;
+    HalfEdge* h3 = he->next->next;
+
+    HalfEdge* h4 = heT;
+    HalfEdge* h5 = heT->next;
+    HalfEdge* h6 = heT->next->next;
+
+    // --- ÉTAPE 1 : Découdre les voisins et les réaffecter ---
+    // Pour chaque demi-arête de nos 2 faces, on regarde son twin.
+    // Si le twin existe, il appartenait à une face voisine. 
+    // Ce twin doit maintenant devenir un bord (twin = nullptr).
+    auto decoudre = [](HalfEdge* h) {
+        if (h->twin) {
+            HalfEdge* voisin = h->twin;
+            voisin->twin = nullptr;  // Le voisin devient un bord
+            // On garde sa face d'origine (celle du triangle voisin),
+            // et on s'assure qu'elle pointe bien vers une demi-arête valide.
+            if (voisin->face && voisin->face->he == h) {
+                // Si la face voisine pointait vers h, on lui donne une autre
+                // demi-arête (la suivante de son cycle) comme référence.
+                voisin->face->he = voisin->next;
+            }
+            h->twin = nullptr;
+        }
+    };
+
+    decoudre(h1); decoudre(h2); decoudre(h3);
+    decoudre(h4); decoudre(h5); decoudre(h6);
+
+    // --- ÉTAPE 2 : Supprimer les 6 demi-arêtes du vecteur ---
+    // On utilise erase en place (pas de copie) pour que le renderer
+    // pointe toujours vers le bon vecteur.
+    for (size_t i = halfEdges.size(); i-- > 0; ) {
+        HalfEdge* h = halfEdges[i];
+        if (h == h1 || h == h2 || h == h3 || h == h4 || h == h5 || h == h6) {
+            halfEdges.erase(halfEdges.begin() + i);
+        }
+    }
+
+    // --- ÉTAPE 3 : Supprimer les 2 faces du vecteur ---
+    for (size_t i = faces.size(); i-- > 0; ) {
+        Face* f = faces[i];
+        if (f == f1 || f == f2) {
+            faces.erase(faces.begin() + i);
+        }
+    }
+
+    // --- ÉTAPE 4 : Libérer la mémoire ---
+    delete h1; delete h2; delete h3;
+    delete h4; delete h5; delete h6;
+    delete f1;
+    delete f2;
+
+    std::cout << "Suppression effectuee : 2 faces supprimees." << std::endl;
+    return true;
+}

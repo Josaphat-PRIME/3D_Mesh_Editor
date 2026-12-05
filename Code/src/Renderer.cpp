@@ -69,55 +69,80 @@ static float distancePointSegment(float px, float py, float pz,
 }
 
 // Dessine uniquement les arêtes en couleurs uniques dans le framebuffer arrière
+// =========================================================================
+// DESSIN POUR LA SÉLECTION (COLOR PICKING)
+// -------------------------------------------------------------------------
+// Cette fonction est appelée UNIQUEMENT quand l'utilisateur clique.
+// Elle dessine toutes les arêtes avec des couleurs uniques (encodage de l'ID).
+// Ensuite, on lit le pixel cliqué pour retrouver l'arête correspondante.
+//
+// ⚠️ PROTECTION AJOUTÉE : Si une arête a été supprimée, son pointeur "face"
+// est nullptr. On doit l'ignorer pour éviter un crash.
+// =========================================================================
 static void dessinerPourSelection()
 {
-    // On efface tout (couleur + profondeur)
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f); // Fond noir pur
+    // 1. Effacement de l'écran (fond noir pur)
+    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // Configuration des matrices (identiques à display)
+    // 2. Configuration des matrices (identique à display())
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     gluLookAt(0, 0, g_distance, 0, 0, 0, 0, 1, 0);
-    
+
     glRotatef(g_rotX, 1, 0, 0);
     glRotatef(g_rotY, 0, 1, 0);
     glTranslatef(-g_cx, -g_cy, -g_cz);
 
-    // Désactive l'éclairage et le brouillage pour avoir des couleurs pures
+    // 3. Désactivation de l'éclairage pour avoir des couleurs pures
     glDisable(GL_LIGHTING);
     glDisable(GL_DITHER);
     glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
     glLineWidth(3.0f); // Ligne plus épaisse pour faciliter le clic
 
-    // Dessin des arêtes
+    // 4. Dessin des arêtes en couleurs uniques
     glBegin(GL_LINES);
     for (size_t i = 0; i < g_halfEdges->size(); ++i) {
         HalfEdge* he = (*g_halfEdges)[i];
-          // --- AJOUT : On ignore les arêtes supprimées ---
-         if (!he->face || !he->next || !he->next->next) continue;
-        int id = he->id;
-        // Codage RGB de l'id
-        unsigned char r = (id + 1) & 0xFF;        // +1 pour éviter que l'id 0 soit noir
-        unsigned char g = ((id + 1) >> 8) & 0xFF;
-        unsigned char b = ((id + 1) >> 16) & 0xFF;
+
+        // --- PROTECTION 2 : Ignorer les arêtes invalides ---
+        // Si l'arête a été supprimée (removeFace), son champ "face" ou "next"
+        // est nullptr. On doit l'ignorer.
+        if (!he || !he->face || !he->next || !he->next->next) {
+            continue;
+        }
+
+        // --- ENCODAGE DE L'ID DANS LA COULEUR ---
+        // On utilise les 3 canaux RGB (8 bits chacun) pour stocker l'ID.
+        // On ajoute +1 pour éviter que l'ID 0 soit noir (couleur du fond).
+        int id = he->id + 1;
+
+        unsigned char r = id & 0xFF;         // Bits 0-7
+        unsigned char g = (id >> 8) & 0xFF;  // Bits 8-15
+        unsigned char b = (id >> 16) & 0xFF; // Bits 16-23
+
         glColor3ub(r, g, b);
 
-        Vertex* v1 = he->next->next->target;
-        Vertex* v2 = he->target;
+        // Récupération des extrémités de l'arête
+        Vertex* v1 = he->next->next->target; // Origine
+        Vertex* v2 = he->target;             // Destination
+
+        // Sécurité supplémentaire
+        if (!v1 || !v2) continue;
+
         glVertex3f(v1->x, v1->y, v1->z);
         glVertex3f(v2->x, v2->y, v2->z);
     }
     glEnd();
 
+    // 5. Restauration de l'état d'OpenGL
     glLineWidth(1.0f);
     glEnable(GL_DITHER);
     glEnable(GL_LIGHTING);
-    
-    // On force le dessin dans le tampon arrière pour pouvoir lire
-    glFlush(); 
-}
 
+    // 6. Forcer le dessin (important pour que glReadPixels lise le bon pixel)
+    glFlush();
+}
 // Trouve l'arête la plus proche du clic via un rayon 3D
 static void trouverAreteProche(int mouseX, int mouseY, int w, int h)
 {
@@ -143,12 +168,16 @@ static void trouverAreteProche(int mouseX, int mouseY, int w, int h)
 
     // 4. On cherche l'arête correspondante
     HalfEdge* trouve = nullptr;
-    if (idDecode >= 0 && idDecode < (int)g_halfEdges->size()) {
-        // Comme nos ids sont 0, 1, 2, ... on peut accéder directement
-        // Mais on va quand même vérifier que l'id correspond
-        HalfEdge* he = (*g_halfEdges)[idDecode];
-        if (he->id == idDecode) {
-            trouve = he;
+    if (idDecode >= 0) {
+        for (size_t i = 0; i < g_halfEdges->size(); ++i) {
+            HalfEdge* he = (*g_halfEdges)[i];
+            // On ignore les arêtes invalides (supprimées)
+            if (!he || !he->face || !he->next) continue;
+            
+            if (he->id == idDecode) {
+                trouve = he;
+                break;
+            }
         }
     }
 
@@ -167,35 +196,60 @@ static void trouverAreteProche(int mouseX, int mouseY, int w, int h)
 // =========================================================================
 // DESSIN DU MAILLAGE
 // =========================================================================
+// =========================================================================
+// DESSIN DU MAILLAGE (RENDU NORMAL)
+// -------------------------------------------------------------------------
+// Cette fonction parcourt toutes les faces du maillage et dessine leurs
+// triangles. Elle est appelée à chaque image par display().
+// 
+//  PROTECTION AJOUTÉE : Si une face a été supprimée (removeFace), son
+// pointeur "he" est nullptr. On doit l'ignorer pour éviter un crash.
+// =========================================================================
 static void dessinerMaillage()
 {
-    // On dessine des triangles un par un
     glBegin(GL_TRIANGLES);
+
+    // On parcourt toutes les faces du maillage
     for (size_t i = 0; i < g_faces->size(); ++i) {
         const Face* f = (*g_faces)[i];
-        // --- AJOUT : On ignore les faces vides ---
-        if (!f->he || !f->he->next || !f->he->next->next) continue;
-        
-        // On récupère les 3 demi-arêtes qui forment le triangle
+
+        // --- PROTECTION 1 : Ignorer les faces invalides ---
+        // Si la face est nulle, ou si elle n'a pas de demi-arête de référence,
+        // ou si son cycle "next" est brisé, on passe à la suivante.
+        if (!f || !f->he || !f->he->next || !f->he->next->next) {
+            continue;
+        }
+
+        // Récupération des 3 demi-arêtes du triangle
         HalfEdge* h0 = f->he;
         HalfEdge* h1 = h0->next;
         HalfEdge* h2 = h1->next;
 
-        // Grâce à la structure Half-Edge, on retrouve les 3 sommets :
-        // L'origine de h0 est l'arrivée de h2, etc.
+        // Récupération des 3 sommets :
+        // L'origine de h0 est la destination de h2 (car le cycle est h0 -> h1 -> h2 -> h0)
         const Vertex* a = h2->target;
         const Vertex* b = h0->target;
         const Vertex* c = h1->target;
 
-        // Calcul de la normale du triangle (pour l'éclairage).
-        // C'est le produit vectoriel (b-a) x (c-a), normalisé.
+        // Sécurité supplémentaire : si un sommet est invalide, on passe
+        if (!a || !b || !c) continue;
+
+        // --- CALCUL DE LA NORMALE DU TRIANGLE ---
+        // La normale est le produit vectoriel de (b-a) et (c-a), normalisé.
+        // Elle sert à l'éclairage (pour savoir comment la lumière frappe la face).
         float ux = b->x - a->x, uy = b->y - a->y, uz = b->z - a->z;
         float vx = c->x - a->x, vy = c->y - a->y, vz = c->z - a->z;
         float nx = uy * vz - uz * vy;
         float ny = uz * vx - ux * vz;
         float nz = ux * vy - uy * vx;
+
+        // Normalisation du vecteur
         float longueur = std::sqrt(nx * nx + ny * ny + nz * nz);
-        if (longueur > 1e-8f) { nx /= longueur; ny /= longueur; nz /= longueur; }
+        if (longueur > 1e-8f) {
+            nx /= longueur;
+            ny /= longueur;
+            nz /= longueur;
+        }
 
         // Envoi des données à OpenGL
         glNormal3f(nx, ny, nz);
@@ -203,9 +257,9 @@ static void dessinerMaillage()
         glVertex3f(b->x, b->y, b->z);
         glVertex3f(c->x, c->y, c->z);
     }
+
     glEnd();
 }
-
 // =========================================================================
 // BOUCLE D'AFFICHAGE PRINCIPALE
 // =========================================================================
@@ -368,6 +422,24 @@ static void clavier(unsigned char touche, int, int)
                 g_selectedHE = nullptr; // Désélection après
             } else {
                 std::cout << "Echec du split." << std::endl;
+                delete cmd;
+            }
+            glutPostRedisplay();
+        }
+    }
+
+        // 'D' : Suppression des 2 faces autour de l'arête sélectionnée
+    if (touche == 'd' || touche == 'D') {
+        if (g_selectedHE && g_mesh) {
+            std::cout << "Suppression des faces autour de HE" << g_selectedHE->id << "..." << std::endl;
+            
+            RemoveFaceCommand* cmd = new RemoveFaceCommand(g_mesh, g_selectedHE);
+            if (cmd->execute()) {
+                std::cout << "Suppression reussie !" << std::endl;
+                g_history->clear(); // On vide l'historique (comme pour le Split)
+                g_selectedHE = nullptr;
+            } else {
+                std::cout << "Echec de la suppression." << std::endl;
                 delete cmd;
             }
             glutPostRedisplay();

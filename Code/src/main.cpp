@@ -8,36 +8,37 @@
 #include "../header/Mesh.hpp"
 #include "../header/Renderer.hpp"
 #include "../header/Command.hpp"
+using namespace std;
 
 // PARSING : lit un fichier .ply ASCII et remplit V (positions brutes)
 //    et F (triangles bruts, sous forme d'indices de sommets).
 
 void parsePLY(const std::string& filename,
-              std::vector<std::vector<float>>& V,
-              std::vector<std::vector<int>>& F)
+              vector<vector<float>>& V,
+              vector<vector<int>>& F)
 {
-    std::ifstream file(filename);
+    ifstream file(filename);
     if (!file.is_open()) {
-        std::cout << "Erreur : impossible d'ouvrir " << filename << std::endl;
+        cout << "Erreur : impossible d'ouvrir " << filename << std::endl;
         return;
     }
 
-    std::string ligne;
+    string ligne;
     int nbVertex = 0;
     int nbFace = 0;
     bool headerFini = false;
 
     // 1. Lecture du header
-    while (std::getline(file, ligne)) {
+    while (getline(file, ligne)) {
         // Supprimer le retour chariot de Windows (\r)
         if (!ligne.empty() && ligne.back() == '\r') ligne.pop_back();
 
-        std::istringstream iss(ligne);
-        std::string mot;
+        istringstream iss(ligne);
+        string mot;
         iss >> mot;
 
         if (mot == "element") {
-            std::string type;
+            string type;
             int n = 0;
             iss >> type >> n;
             if (type == "vertex") nbVertex = n;
@@ -54,19 +55,19 @@ void parsePLY(const std::string& filename,
     }
 
     if (!headerFini) {
-        std::cout << "Erreur : header PLY invalide (end_header manquant)." << std::endl;
+        cout << "Erreur : header PLY invalide (end_header manquant)." << endl;
         return;
     }
 
-    std::cout << "Header lu : " << nbVertex << " sommets, " << nbFace << " faces." << std::endl;
+    cout << "Header lu : " << nbVertex << " sommets, " << nbFace << " faces." << endl;
 
     // 2. Lecture des sommets
     V.reserve(nbVertex);
     for (int i = 0; i < nbVertex; ++i) {
-        if (!std::getline(file, ligne)) break;
+        if (!getline(file, ligne)) break;
         if (!ligne.empty() && ligne.back() == '\r') ligne.pop_back();
         
-        std::istringstream iss(ligne);
+        istringstream iss(ligne);
         double x = 0.0, y = 0.0, z = 0.0;
         // On lit en double pour gérer les "property double" de Spanner.ply
         iss >> x >> y >> z;
@@ -77,14 +78,14 @@ void parsePLY(const std::string& filename,
     F.reserve(nbFace);
     int facesIgnorees = 0;
     for (int i = 0; i < nbFace; ++i) {
-        if (!std::getline(file, ligne)) break;
+        if (!getline(file, ligne)) break;
         if (!ligne.empty() && ligne.back() == '\r') ligne.pop_back();
         
-        std::istringstream iss(ligne);
+        istringstream iss(ligne);
         int count = 0;
         iss >> count; // Le "3" de "property list uchar int"
 
-        std::vector<int> face;
+        vector<int> face;
         bool valide = (count == 3); // On ne garde que les triangles
 
         for (int j = 0; j < count; ++j) {
@@ -103,12 +104,12 @@ void parsePLY(const std::string& filename,
     }
 
     file.close();
-    std::cout << "Parsing termine : " << V.size() << " sommets, "
+    cout << "Parsing termine : " << V.size() << " sommets, "
               << F.size() << " faces valides.";
     if (facesIgnorees > 0) {
-        std::cout << " (" << facesIgnorees << " faces ignorees).";
+        cout << " (" << facesIgnorees << " faces ignorees).";
     }
-    std::cout << std::endl;
+    cout << std::endl;
 }
 //  CONSTRUCTION DES VERTEX
 
@@ -131,7 +132,7 @@ void construireVertex(const std::vector<std::vector<float>>& V,
 //  CONSTRUCTION DES FACE
 
 void construireFace(const std::vector<std::vector<int>>& F,
-                    std::vector<Face*>& tabFace)
+                    vector<Face*>& tabFace)
 {
     tabFace.resize(F.size());
     for (size_t i = 0; i < F.size(); ++i) {
@@ -145,10 +146,10 @@ void construireFace(const std::vector<std::vector<int>>& F,
 // 4. CONSTRUCTION DES HALFEDGE : 3 demi-aretes par triangle.
 //    Le twin reste a nullptr ici ; il est rempli par trouverTwins().
 
-void construireHalfEdges(const std::vector<std::vector<int>>& F,
-                         std::vector<Vertex*>& tabVertex,
-                         std::vector<Face*>& tabFace,
-                         std::vector<HalfEdge*>& tabHE)
+void construireHalfEdges(const vector<vector<int>>& F,
+                         vector<Vertex*>& tabVertex,
+                         vector<Face*>& tabFace,
+                         vector<HalfEdge*>& tabHE)
 {
     tabHE.resize(3 * F.size());
 
@@ -195,7 +196,7 @@ void construireHalfEdges(const std::vector<std::vector<int>>& F,
         tabHE[3 * i + 2] = HE2;
     }
 
-    std::cout << "Construction terminee : " << tabHE.size()
+    cout << "Construction terminee : " << tabHE.size()
               << " demi-aretes creees." << std::endl;
 }
 
@@ -215,9 +216,9 @@ bool comparerCles(const EdgeKey& k1, const EdgeKey& k2)
     return k1.b < k2.b;
 }
 
-void trouverTwins(std::vector<HalfEdge*>& tabHE)
+void trouverTwins(vector<HalfEdge*>& tabHE)
 {
-    std::vector<EdgeKey> keys(tabHE.size());
+    vector<EdgeKey> keys(tabHE.size());
 
     for (size_t i = 0; i < tabHE.size(); ++i) {
         HalfEdge* he = tabHE[i];
@@ -226,8 +227,8 @@ void trouverTwins(std::vector<HalfEdge*>& tabHE)
         int origine = he->next->next->target->id;
         int cible   = he->target->id;
 
-        keys[i].a  = std::min(origine, cible);
-        keys[i].b  = std::max(origine, cible);
+        keys[i].a  = min(origine, cible);
+        keys[i].b  = max(origine, cible);
         keys[i].he = he;
     }
 
@@ -253,9 +254,9 @@ void trouverTwins(std::vector<HalfEdge*>& tabHE)
 //  
 // Vérifie que le maillage respecte toutes les règles de la structure Half-Edge.
 // Renvoie true si tout va bien, false sinon.
-bool validerMaillage(const std::vector<Vertex*>& tabVertex,
-                     const std::vector<Face*>& tabFace,
-                     const std::vector<HalfEdge*>& tabHE)
+bool validerMaillage(const vector<Vertex*>& tabVertex,
+                     const vector<Face*>& tabFace,
+                     const vector<HalfEdge*>& tabHE)
 {
     bool valide = true;
     int erreurs = 0;
@@ -265,35 +266,26 @@ bool validerMaillage(const std::vector<Vertex*>& tabVertex,
 
         // Règle 1 : next->next->next doit revenir sur he
         if (he->next == nullptr || he->next->next == nullptr || he->next->next->next == nullptr) {
-            std::cout << "ERREUR : next pointe vers nullptr sur HE" << he->id << std::endl;
+            cout << "ERREUR : next pointe vers nullptr sur HE" << he->id << endl;
             valide = false; erreurs++;
             continue;
         }
         if (he->next->next->next != he) {
-            std::cout << "ERREUR : le cycle next est brise sur HE" << he->id << std::endl;
+            cout << "ERREUR : le cycle next est brise sur HE" << he->id << endl;
             valide = false; erreurs++;
         }
 
         // Règle 2 : si j'ai un twin, le twin de mon twin doit être moi
         if (he->twin != nullptr) {
             if (he->twin->twin != he) {
-                std::cout << "ERREUR : twin incoherent sur HE" << he->id << std::endl;
+                cout << "ERREUR : twin incoherent sur HE" << he->id << endl;
                 valide = false; erreurs++;
             }
         }
 
-        // Règle 3 : he->target doit etre le sommet d'origine de next
-        // (L'origine de next est le target de next->next)
-        if (he->next->next->target != he->next->target) {
-             // En fait, l'origine de next est l'arrivee de next->next
-             // L'arrivee de next est he->next->target
-             // L'origine de next est he->target.
-             // On verifie juste une coherence de base :
-        }
-
         // Règle 4 : he->face doit etre la meme que he->next->face
         if (he->face != he->next->face) {
-            std::cout << "ERREUR : les faces divergent sur HE" << he->id << std::endl;
+            cout << "ERREUR : les faces divergent sur HE" << he->id << endl;
             valide = false; erreurs++;
         }
     }
@@ -327,10 +319,10 @@ void afficherResume(const std::vector<HalfEdge*>& tabHE)
     if (tabHE.size() <= 40) {
         for (size_t i = 0; i < tabHE.size(); ++i) {
             HalfEdge* he = tabHE[i];
-            std::cout << "HE" << he->id << " ("
+            cout << "HE" << he->id << " ("
                       << he->next->next->target->id << " -> " << he->target->id << ") : ";
-            if (he->twin == nullptr) std::cout << "bord" << std::endl;
-            else                     std::cout << "twin = HE" << he->twin->id << std::endl;
+            if (he->twin == nullptr) cout << "bord" << endl;
+            else                     cout << "twin = HE" << he->twin->id << endl;
         }
     }
 }
@@ -343,18 +335,18 @@ int main(int argc, char** argv)
 {
     const char* chemin = (argc > 1) ? argv[1] : "/3D_FIles/fan.ply";
 
-    std::vector<std::vector<float>> V;
-    std::vector<std::vector<int>>   F;
+    vector<std::vector<float>> V;
+    vector<std::vector<int>>   F;
     parsePLY(chemin, V, F);
 
     if (V.empty() || F.empty()) {
-        std::cout << "Rien a afficher : fichier vide ou invalide." << std::endl;
+        cout << "Rien a afficher : fichier vide ou invalide." << endl;
         return 1;
     }
 
-    std::vector<Vertex*>   tabVertex;
-    std::vector<Face*>     tabFace;
-    std::vector<HalfEdge*> tabHE;
+    vector<Vertex*>   tabVertex;
+    vector<Face*>     tabFace;
+    vector<HalfEdge*> tabHE;
 
     construireVertex(V, tabVertex);
     construireFace(F, tabFace);
@@ -376,7 +368,7 @@ int main(int argc, char** argv)
 
     // --- MODIFICATION 3 : On passe tabHE et &monMaillage à l'affichage ---
     // Affichage : bloque jusqu'a la fermeture de la fenetre.
-    lancerAffichage(argc, argv, tabFace, tabVertex, tabHE, &monMaillage, &historique);
+    lancerAffichage(argc, argv, monMaillage.faces, monMaillage.vertices, monMaillage.halfEdges, &monMaillage, &historique);
 
     // Liberation de la memoire allouee avec "new".
     for (size_t i = 0; i < tabVertex.size(); ++i) delete tabVertex[i];

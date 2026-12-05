@@ -37,6 +37,7 @@ public:
     // --- NOUVELLE METHODE ---
     bool flipEdge(HalfEdge* he);
     bool splitEdge(HalfEdge* he);
+    bool removeFace(HalfEdge* he); // <-- AJOUT : supprime les 2 faces autour de he
 };
 
 #endif

@@ -118,6 +118,14 @@ public:
         pileUndo.push_back(cmd);
     }
 
+     // --- AJOUT : Vide l'historique (pour le Split et le Remove) ---
+    void clear() {
+        for (Command* c : pileUndo) delete c;
+        for (Command* c : pileRedo) delete c;
+        pileUndo.clear();
+        pileRedo.clear();
+    }
+
     ~CommandHistory() {
         for (Command* c : pileUndo) delete c;
         for (Command* c : pileRedo) delete c;
@@ -139,6 +147,25 @@ public:
 
     void undo() override {
         std::cout << "Undo impossible pour le Split." << std::endl;
+    }
+};
+
+//  ajout de la classe à la fin (avant le #endif)
+
+class RemoveFaceCommand : public Command {
+private:
+    Mesh* mesh;
+    HalfEdge* he;
+public:
+    RemoveFaceCommand(Mesh* m, HalfEdge* h) : mesh(m), he(h) {}
+
+    bool execute() override {
+        if (!mesh || !he) return false;
+        return mesh->removeFace(he);
+    }
+
+    void undo() override {
+        std::cout << "Undo impossible pour Remove Face." << std::endl;
     }
 };
 
