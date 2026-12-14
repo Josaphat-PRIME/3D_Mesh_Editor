@@ -1,5 +1,5 @@
 #include "../header/Renderer.hpp"
-
+#include "../header/save.hpp"
 #include <GL/freeglut.h>
 #include <algorithm>
 #include <cmath>
@@ -35,7 +35,9 @@ static bool  g_glisse = false;                 // Vrai si le bouton gauche de la
 static int   g_dernierX = 0, g_dernierY = 0;   // Dernière position connue de la souris (pour calculer le delta)
 static bool  g_filaire = false;                // Mode d'affichage : false = plein (shaded), true = filaire (wireframe)
 static HalfEdge* g_selectedHE = nullptr; 
-static CommandHistory* g_history = nullptr;      
+static CommandHistory* g_history = nullptr;    
+static int g_mouseX = 0;
+static int g_mouseY = 0;  
 
 // =========================================================================
 // FONCTION DE SÉLECTION (PICKING)
@@ -260,21 +262,145 @@ static void dessinerMaillage()
 
     glEnd();
 }
+
+// =========================================================================
+// AFFICHAGE DU TEXTE 2D (HUD)
+// =========================================================================
+static void dessinerHUD(int w, int h)
+{
+    // 1. Sauvegarde de l'état actuel d'OpenGL
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    gluOrtho2D(0, w, 0, h); // Coordonnées 2D : (0,0) en bas à gauche
+
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+
+    // 2. Désactivation de la profondeur et de l'éclairage pour le texte
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_LIGHTING);
+
+    // 3. Couleur du texte (rouge vif pour le test, tu pourras mettre noir après)
+    glColor3f(1.0f, 0.0f, 0.0f);
+
+    // 4. Création et affichage du texte
+    std::string texte = "Souris : (" + std::to_string(g_mouseX) + ", " + std::to_string(g_mouseY) + ")";
+    
+    // Position : 10 pixels de la gauche, 30 pixels du bas
+    glRasterPos2i(10, 30); 
+    glutBitmapString(GLUT_BITMAP_HELVETICA_18, (const unsigned char*)texte.c_str());
+
+    // 5. Restauration de l'état d'OpenGL
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_LIGHTING);
+    
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    glPopMatrix();
+}
+
 // =========================================================================
 // BOUCLE D'AFFICHAGE PRINCIPALE
 // =========================================================================
 static void display()
 {
-    glClearColor(0.1f, 0.12f, 0.15f, 1.0f);
+    // 1. Effacement de l'écran (fond blanc)
+    glClearColor(1.0f, 1.0f, 1.0f, 1.0f); 
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    // 2. Configuration de la caméra
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     gluLookAt(0, 0, g_distance, 0, 0, 0, 0, 1, 0);
 
+    // 3. Position de la lumière
     GLfloat lumiere[] = { 0.5f, 1.0f, 1.0f, 0.0f };
     glLightfv(GL_LIGHT0, GL_POSITION, lumiere);
 
+    // =====================================================================
+    // ÉTAPE 1 : DESSIN DE LA GRILLE FIXE (SANS ROTATION)
+    // =====================================================================
+    glDisable(GL_LIGHTING); // Pas de lumière pour la grille
+    glColor3f(0.8f, 0.8f, 0.8f); // Gris clair
+    glLineWidth(1.0f);
+
+    // Calcul de la taille de la grille en fonction du maillage
+    float tailleGrille = g_rayon * 3.0f; 
+    float pas = tailleGrille / 10.0f;
+    float ySol = -g_rayon; // La grille est placée juste en dessous du maillage
+
+    glBegin(GL_LINES);
+    for (int i = -10; i <= 10; ++i) {
+        // Lignes parallèles à l'axe Z
+        glVertex3f((float)i * pas, ySol, -tailleGrille);
+        glVertex3f((float)i * pas, ySol,  tailleGrille);
+        // Lignes parallèles à l'axe X
+        glVertex3f(-tailleGrille, ySol, (float)i * pas);
+        glVertex3f( tailleGrille, ySol, (float)i * pas);
+    }
+    glEnd();
+
+    // =====================================================================
+    // ÉTAPE 2 : DESSIN DU REPÈRE FIXE (AXES X, Y, Z AVEC FLÈCHES)
+    // =====================================================================
+    glDisable(GL_LIGHTING);
+    
+    // Taille des flèches (proportionnelle au maillage)
+    float tailleAxe = g_rayon * 0.3f; 
+    float tailleTete = tailleAxe * 0.1f; 
+    float epaisseur = 1.5f; // Lignes très fines
+
+    glLineWidth(epaisseur);
+
+    // --- AXE X (ROUGE) ---
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glBegin(GL_LINES);
+    glVertex3f(0, 0, 0); glVertex3f(tailleAxe, 0, 0); // Corps
+    glEnd();
+    glBegin(GL_TRIANGLES); // Tête de flèche (2 triangles croisés)
+    glVertex3f(tailleAxe, 0, 0); 
+    glVertex3f(tailleAxe - tailleTete, tailleTete, 0);
+    glVertex3f(tailleAxe - tailleTete, -tailleTete, 0);
+    glVertex3f(tailleAxe, 0, 0); 
+    glVertex3f(tailleAxe - tailleTete, 0, tailleTete);
+    glVertex3f(tailleAxe - tailleTete, 0, -tailleTete);
+    glEnd();
+
+    // --- AXE Y (VERT) ---
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glBegin(GL_LINES);
+    glVertex3f(0, 0, 0); glVertex3f(0, tailleAxe, 0);
+    glEnd();
+    glBegin(GL_TRIANGLES);
+    glVertex3f(0, tailleAxe, 0); 
+    glVertex3f(tailleTete, tailleAxe - tailleTete, 0);
+    glVertex3f(-tailleTete, tailleAxe - tailleTete, 0);
+    glVertex3f(0, tailleAxe, 0); 
+    glVertex3f(0, tailleAxe - tailleTete, tailleTete);
+    glVertex3f(0, tailleAxe - tailleTete, -tailleTete);
+    glEnd();
+
+    // --- AXE Z (BLEU) ---
+    glColor3f(0.0f, 0.0f, 1.0f);
+    glBegin(GL_LINES);
+    glVertex3f(0, 0, 0); glVertex3f(0, 0, tailleAxe);
+    glEnd();
+    glBegin(GL_TRIANGLES);
+    glVertex3f(0, 0, tailleAxe); 
+    glVertex3f(tailleTete, 0, tailleAxe - tailleTete);
+    glVertex3f(-tailleTete, 0, tailleAxe - tailleTete);
+    glVertex3f(0, 0, tailleAxe); 
+    glVertex3f(0, tailleTete, tailleAxe - tailleTete);
+    glVertex3f(0, -tailleTete, tailleAxe - tailleTete);
+    glEnd();
+
+    // =====================================================================
+    // ÉTAPE 3 : DESSIN DU MAILLAGE (AVEC ROTATIONS)
+    // =====================================================================
+    // Les rotations s'appliquent UNIQUEMENT au maillage, pas à la grille.
     glRotatef(g_rotX, 1, 0, 0);
     glRotatef(g_rotY, 0, 1, 0);
     glTranslatef(-g_cx, -g_cy, -g_cz);
@@ -282,15 +408,21 @@ static void display()
     if (g_filaire) {
         glDisable(GL_LIGHTING);
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-        glColor3f(0.9f, 0.9f, 0.9f);
+        glColor3f(0.2f, 0.2f, 0.2f); // Lignes sombres sur fond blanc
     } else {
         glEnable(GL_LIGHTING);
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-        glColor3f(0.55f, 0.65f, 0.85f);
+        glColor3f(0.55f, 0.65f, 0.85f); // Bleu clair
+        
+        GLfloat ambiante[] = { 0.5f, 0.5f, 0.5f, 1.0f };
+        glLightModelfv(GL_LIGHT_MODEL_AMBIENT, ambiante);
     }
 
     dessinerMaillage();
 
+    // =====================================================================
+    // ÉTAPE 4 : DESSIN DE L'ARÊTE SÉLECTIONNÉE (ROUGE)
+    // =====================================================================
     if (g_selectedHE) {
         glDisable(GL_LIGHTING);
         glColor3f(1.0f, 0.0f, 0.0f);
@@ -304,6 +436,14 @@ static void display()
         glLineWidth(1.0f);
     }
 
+    // =====================================================================
+    // ÉTAPE 5 : AFFICHAGE DU HUD (TEXTE 2D)
+    // =====================================================================
+    int w = glutGet(GLUT_WINDOW_WIDTH);
+    int h = glutGet(GLUT_WINDOW_HEIGHT);
+    dessinerHUD(w, h);
+
+    // Échange des tampons (affiche le rendu à l'écran)
     glutSwapBuffers();
 }
 // =========================================================================
@@ -344,16 +484,27 @@ static void souris(int bouton, int etat, int x, int y)
         }
     }
 }
+
+static void mouvementSouris(int x, int y)
+{
+    g_mouseX = x;
+    g_mouseY = y;
+    glutPostRedisplay(); // Demande à FreeGLUT de redessiner
+}
+
 // Appelée quand la souris bouge avec le bouton enfoncé
 static void glissement(int x, int y)
 {
+    // Mise à jour des coordonnées de la souris
+    g_mouseX = x;
+    g_mouseY = y;
+
     if (!g_glisse) return;
-    // Plus la souris se déplace, plus on tourne le maillage
     g_rotY += (x - g_dernierX) * 0.5f;
     g_rotX += (y - g_dernierY) * 0.5f;
     g_dernierX = x;
     g_dernierY = y;
-    glutPostRedisplay(); // Demande un redessin
+    glutPostRedisplay();
 }
 
 // Appelée lors de l'utilisation de la molette de la souris
@@ -386,7 +537,7 @@ static void clavier(unsigned char touche, int, int)
             FlipCommand* cmd = new FlipCommand(g_mesh, g_selectedHE);
             g_history->executer(cmd);
             
-            // >>> C'EST ICI : NE PAS METTRE g_selectedHE = nullptr; <<<
+            g_selectedHE = nullptr; 
             
             glutPostRedisplay();
         }
@@ -487,7 +638,14 @@ static void clavier(unsigned char touche, int, int)
         }
     }
     // Echap : quitter
-    if (touche == 27) {
+    if (touche == 'E'||touche=='e') {
+    if (g_mesh) {
+        std::cout << "Sauvegarde automatique avant fermeture..." << std::endl;
+        saveToPly(*g_mesh, "maillage_modifie.ply");
+    }
+    glutLeaveMainLoop();
+}
+    if (touche == 27) { // Échap
         glutLeaveMainLoop();
     }
 }
@@ -552,7 +710,7 @@ void lancerAffichage(int argc, char** argv,
     glutMotionFunc(glissement);     // Mouvement de la souris (bouton enfoncé)
     glutMouseWheelFunc(molette);    // Molette de la souris
     glutKeyboardFunc(clavier);      // Appuis sur le clavier
-
+    glutPassiveMotionFunc(mouvementSouris); // <-- AJOUTE CETTE LIGNE
     // Affichage de l'aide dans la console
         std::cout << "\nCommandes : glisser (clic gauche) = tourner | molette = zoom | "
               << "W = filaire/plein | Clic = selectionner | F = flip | S = split | D = supprimer arête | "
